@@ -1,0 +1,11 @@
+**/tools/ffmpeg
+**/tools/ffmpeg.exe
+**/ffmpeg-download.zip
+
+rust/target/
+pips/
+__pycache__/
+*.pyc
+devicesextend-crash.log
+deviceextend.log
+data/
