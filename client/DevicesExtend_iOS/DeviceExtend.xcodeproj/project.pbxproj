@@ -1,0 +1,422 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 50;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0548237A88D355BB83CFC270 /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 3B4F89AFDCD3B94CE60F897C /* main.m */; };
+		1FC3DDA174D9B53345B14CD8 /* AppDelegate.m in Sources */ = {isa = PBXBuildFile; fileRef = 657D27953D0A18F789A6595E /* AppDelegate.m */; };
+		4BA1CA478230FB25B443B823 /* Net.m in Sources */ = {isa = PBXBuildFile; fileRef = 17A9312FCB6165E6678FE0EC /* Net.m */; };
+		9B14D669C6E2E199F0BF192C /* LineClient.m in Sources */ = {isa = PBXBuildFile; fileRef = 0EDBFEBC9BEB69B20AF9A320 /* LineClient.m */; };
+		60B71444FFE351EFDDCE578C /* InputClient.m in Sources */ = {isa = PBXBuildFile; fileRef = 97339554957281FFAB353987 /* InputClient.m */; };
+		A09219F0E52E8BC4AB070A50 /* Toaster.m in Sources */ = {isa = PBXBuildFile; fileRef = C1B6AC4AB479DB3065CFDBCB /* Toaster.m */; };
+		D7F18791E05F1277DDAA39D6 /* MainViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 0A561BAACCEFD8CF7F309D5A /* MainViewController.m */; };
+		990DF78DFDF37798B102B9F8 /* SettingsViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 13A18095521CC5C11E0B1200 /* SettingsViewController.m */; };
+		AF6A278B5013AAA87D603D7F /* StreamViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = E39E563C4CEF3C1AABBEEF44 /* StreamViewController.m */; };
+		9EE6FC5DDA77B537E8327A7B /* H264Player.m in Sources */ = {isa = PBXBuildFile; fileRef = 94619A2EC202E81184AD1435 /* H264Player.m */; };
+		64810F77DF742BD77E86D260 /* AudioPlayer.m in Sources */ = {isa = PBXBuildFile; fileRef = DCBFA671DE0F1FE57863DA83 /* AudioPlayer.m */; };
+		7DADA68A829F47FD8D089826 /* AboutViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 09C9F2E5197FF1E009CC7782 /* AboutViewController.m */; };
+		D4F69253C6A659D349D065D4 /* ControlClient.m in Sources */ = {isa = PBXBuildFile; fileRef = 66BBAA2DE2B363D6FD95F925 /* ControlClient.m */; };
+		AD4C8310F1F735024C5D2DE9 /* Discovery.m in Sources */ = {isa = PBXBuildFile; fileRef = 3D767589D65A58D55ABD604B /* Discovery.m */; };
+		8A3E7AE530F5285AF51254CC /* UIKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 06BDA31E76DA87249EF40186 /* UIKit.framework */; };
+		BA3404F337651D2CE3D75E55 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 81FAAF525BD3561E5950D95A /* Foundation.framework */; };
+		03109C9106B2E585379AC72D /* CoreGraphics.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 179DEBB8F0AA8ABC1E149DC2 /* CoreGraphics.framework */; };
+		61954BF347057E22B667E88D /* ImageIO.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AA513E44BC76618C1871D2A4 /* ImageIO.framework */; };
+		9261BFA230D34D1EAED5D243 /* QuartzCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3BE0178F6E975314999C79D7 /* QuartzCore.framework */; };
+		E9A0436587FF2CF063C07369 /* AVFoundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D76CD3E94B9D854FFEB50FE9 /* AVFoundation.framework */; };
+		6A4E47E563A3F24080DF901A /* CoreMedia.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AFDB7727536612CF0023515C /* CoreMedia.framework */; };
+		5A36C661F597ED8B3D4CD3A4 /* AudioToolbox.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0D21ADACC9371A789B03A2AF /* AudioToolbox.framework */; };
+		687E409F68ADD5853CE7D75F /* MediaPlayer.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 23BADB68C76E2002A5291FB3 /* MediaPlayer.framework */; };
+		746DFC21AECC477DC8BE70ED /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 5405CA69AFF1A53F860D9A02 /* Images.xcassets */; };
+		76F5EAD655382C84258B0E90 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 7B74EEC93581AF238BAFF89C /* LaunchScreen.storyboard */; };
+		11B68C30F63A3511E35BBAB3 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = CB039888D546C4E485A8F1A3 /* Localizable.strings */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		4C2915D628F4E276BA8C6A4D /* DeviceExtend.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DeviceExtend.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		3B4F89AFDCD3B94CE60F897C /* main.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = main.m; sourceTree = "<group>"; };
+		657D27953D0A18F789A6595E /* AppDelegate.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = AppDelegate.m; sourceTree = "<group>"; };
+		17A9312FCB6165E6678FE0EC /* Net.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = Net.m; sourceTree = "<group>"; };
+		0EDBFEBC9BEB69B20AF9A320 /* LineClient.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = LineClient.m; sourceTree = "<group>"; };
+		97339554957281FFAB353987 /* InputClient.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = InputClient.m; sourceTree = "<group>"; };
+		C1B6AC4AB479DB3065CFDBCB /* Toaster.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = Toaster.m; sourceTree = "<group>"; };
+		0A561BAACCEFD8CF7F309D5A /* MainViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = MainViewController.m; sourceTree = "<group>"; };
+		13A18095521CC5C11E0B1200 /* SettingsViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SettingsViewController.m; sourceTree = "<group>"; };
+		E39E563C4CEF3C1AABBEEF44 /* StreamViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = StreamViewController.m; sourceTree = "<group>"; };
+		94619A2EC202E81184AD1435 /* H264Player.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = H264Player.m; sourceTree = "<group>"; };
+		DCBFA671DE0F1FE57863DA83 /* AudioPlayer.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = AudioPlayer.m; sourceTree = "<group>"; };
+		09C9F2E5197FF1E009CC7782 /* AboutViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = AboutViewController.m; sourceTree = "<group>"; };
+		66BBAA2DE2B363D6FD95F925 /* ControlClient.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = ControlClient.m; sourceTree = "<group>"; };
+		3D767589D65A58D55ABD604B /* Discovery.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = Discovery.m; sourceTree = "<group>"; };
+		AA0B295B1FA4B13E822A7C03 /* AppDelegate.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = AppDelegate.h; sourceTree = "<group>"; };
+		767888E237CB6955E9B949A0 /* Config.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Config.h; sourceTree = "<group>"; };
+		8B6C89885A85059BE040D9C0 /* Net.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Net.h; sourceTree = "<group>"; };
+		F9163FB62EF53E0CE15FAB34 /* LineClient.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = LineClient.h; sourceTree = "<group>"; };
+		0305998002FBE9AE4DD6ABFB /* InputClient.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = InputClient.h; sourceTree = "<group>"; };
+		3F949BF1271EEDBEE75BC812 /* Toaster.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Toaster.h; sourceTree = "<group>"; };
+		5FE5F0BCF3CC408F3E6D33E5 /* MainViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MainViewController.h; sourceTree = "<group>"; };
+		ECF08214237675BB2412F622 /* SettingsViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SettingsViewController.h; sourceTree = "<group>"; };
+		A4183CC15AFEDB38CB9CCE88 /* StreamViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = StreamViewController.h; sourceTree = "<group>"; };
+		0FC4F8EE2943589986FCBCA6 /* H264Player.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = H264Player.h; sourceTree = "<group>"; };
+		CAC7F1363CAFF7994080FF1F /* AudioPlayer.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = AudioPlayer.h; sourceTree = "<group>"; };
+		97F2DAB17202DE07C544CB81 /* AudioRing.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = AudioRing.h; sourceTree = "<group>"; };
+		1F89ACA3821C78EAE1FC03C5 /* AboutViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = AboutViewController.h; sourceTree = "<group>"; };
+		F112A5D10794E97D706A8A79 /* ControlClient.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ControlClient.h; sourceTree = "<group>"; };
+		0DF6F1A04622390CD7391794 /* Discovery.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Discovery.h; sourceTree = "<group>"; };
+		38B7188BA41EEC3F39C9AA16 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		7B74EEC93581AF238BAFF89C /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
+		5405CA69AFF1A53F860D9A02 /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Images.xcassets; sourceTree = "<group>"; };
+		6CBBF3EBDFB7FD33D6BC0BCB /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
+		06BDA31E76DA87249EF40186 /* UIKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UIKit.framework; path = System/Library/Frameworks/UIKit.framework; sourceTree = SDKROOT; };
+		81FAAF525BD3561E5950D95A /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = System/Library/Frameworks/Foundation.framework; sourceTree = SDKROOT; };
+		179DEBB8F0AA8ABC1E149DC2 /* CoreGraphics.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreGraphics.framework; path = System/Library/Frameworks/CoreGraphics.framework; sourceTree = SDKROOT; };
+		AA513E44BC76618C1871D2A4 /* ImageIO.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ImageIO.framework; path = System/Library/Frameworks/ImageIO.framework; sourceTree = SDKROOT; };
+		3BE0178F6E975314999C79D7 /* QuartzCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = QuartzCore.framework; path = System/Library/Frameworks/QuartzCore.framework; sourceTree = SDKROOT; };
+		D76CD3E94B9D854FFEB50FE9 /* AVFoundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AVFoundation.framework; path = System/Library/Frameworks/AVFoundation.framework; sourceTree = SDKROOT; };
+		AFDB7727536612CF0023515C /* CoreMedia.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreMedia.framework; path = System/Library/Frameworks/CoreMedia.framework; sourceTree = SDKROOT; };
+		0D21ADACC9371A789B03A2AF /* AudioToolbox.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AudioToolbox.framework; path = System/Library/Frameworks/AudioToolbox.framework; sourceTree = SDKROOT; };
+		23BADB68C76E2002A5291FB3 /* MediaPlayer.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = MediaPlayer.framework; path = System/Library/Frameworks/MediaPlayer.framework; sourceTree = SDKROOT; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		81B8B1E4A2EE30D38108443F /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8A3E7AE530F5285AF51254CC /* UIKit.framework in Frameworks */,
+				BA3404F337651D2CE3D75E55 /* Foundation.framework in Frameworks */,
+				03109C9106B2E585379AC72D /* CoreGraphics.framework in Frameworks */,
+				61954BF347057E22B667E88D /* ImageIO.framework in Frameworks */,
+				9261BFA230D34D1EAED5D243 /* QuartzCore.framework in Frameworks */,
+				E9A0436587FF2CF063C07369 /* AVFoundation.framework in Frameworks */,
+				6A4E47E563A3F24080DF901A /* CoreMedia.framework in Frameworks */,
+				5A36C661F597ED8B3D4CD3A4 /* AudioToolbox.framework in Frameworks */,
+				687E409F68ADD5853CE7D75F /* MediaPlayer.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		1FAE5FD7669586B7D9555B14 = {
+			isa = PBXGroup;
+			children = (
+				D06EA96479D1188B11C85628 /* DeviceExtend */,
+				3F169E4B9B975A72CD65CA26 /* Frameworks */,
+				D78159707A3265684473669F /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		D06EA96479D1188B11C85628 /* DeviceExtend */ = {
+			isa = PBXGroup;
+			children = (
+				AA0B295B1FA4B13E822A7C03 /* AppDelegate.h */,
+				657D27953D0A18F789A6595E /* AppDelegate.m */,
+				767888E237CB6955E9B949A0 /* Config.h */,
+				8B6C89885A85059BE040D9C0 /* Net.h */,
+				17A9312FCB6165E6678FE0EC /* Net.m */,
+				F9163FB62EF53E0CE15FAB34 /* LineClient.h */,
+				0EDBFEBC9BEB69B20AF9A320 /* LineClient.m */,
+				0305998002FBE9AE4DD6ABFB /* InputClient.h */,
+				97339554957281FFAB353987 /* InputClient.m */,
+				3F949BF1271EEDBEE75BC812 /* Toaster.h */,
+				C1B6AC4AB479DB3065CFDBCB /* Toaster.m */,
+				5FE5F0BCF3CC408F3E6D33E5 /* MainViewController.h */,
+				0A561BAACCEFD8CF7F309D5A /* MainViewController.m */,
+				ECF08214237675BB2412F622 /* SettingsViewController.h */,
+				13A18095521CC5C11E0B1200 /* SettingsViewController.m */,
+				A4183CC15AFEDB38CB9CCE88 /* StreamViewController.h */,
+				E39E563C4CEF3C1AABBEEF44 /* StreamViewController.m */,
+				0FC4F8EE2943589986FCBCA6 /* H264Player.h */,
+				94619A2EC202E81184AD1435 /* H264Player.m */,
+				CAC7F1363CAFF7994080FF1F /* AudioPlayer.h */,
+				DCBFA671DE0F1FE57863DA83 /* AudioPlayer.m */,
+				97F2DAB17202DE07C544CB81 /* AudioRing.h */,
+				1F89ACA3821C78EAE1FC03C5 /* AboutViewController.h */,
+				09C9F2E5197FF1E009CC7782 /* AboutViewController.m */,
+				F112A5D10794E97D706A8A79 /* ControlClient.h */,
+				66BBAA2DE2B363D6FD95F925 /* ControlClient.m */,
+				0DF6F1A04622390CD7391794 /* Discovery.h */,
+				3D767589D65A58D55ABD604B /* Discovery.m */,
+				3B4F89AFDCD3B94CE60F897C /* main.m */,
+				5405CA69AFF1A53F860D9A02 /* Images.xcassets */,
+				7B74EEC93581AF238BAFF89C /* LaunchScreen.storyboard */,
+				CB039888D546C4E485A8F1A3 /* Localizable.strings */,
+				38B7188BA41EEC3F39C9AA16 /* Info.plist */,
+			);
+			path = DeviceExtend;
+			sourceTree = "<group>";
+		};
+		3F169E4B9B975A72CD65CA26 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				06BDA31E76DA87249EF40186 /* UIKit.framework */,
+				81FAAF525BD3561E5950D95A /* Foundation.framework */,
+				179DEBB8F0AA8ABC1E149DC2 /* CoreGraphics.framework */,
+				AA513E44BC76618C1871D2A4 /* ImageIO.framework */,
+				3BE0178F6E975314999C79D7 /* QuartzCore.framework */,
+				D76CD3E94B9D854FFEB50FE9 /* AVFoundation.framework */,
+				AFDB7727536612CF0023515C /* CoreMedia.framework */,
+				0D21ADACC9371A789B03A2AF /* AudioToolbox.framework */,
+				23BADB68C76E2002A5291FB3 /* MediaPlayer.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		D78159707A3265684473669F /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				4C2915D628F4E276BA8C6A4D /* DeviceExtend.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		4995F88E22832F6D97A04D1E /* DeviceExtend */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B0AA97141AD3E3E928BA0EE5 /* Build configuration list for PBXNativeTarget "DeviceExtend" */;
+			buildPhases = (
+				716FDE25EDE9D23F8EE106D5 /* Sources */,
+				81B8B1E4A2EE30D38108443F /* Frameworks */,
+				500A6D475582F09B7D44BB95 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = DeviceExtend;
+			productName = DeviceExtend;
+			productReference = 4C2915D628F4E276BA8C6A4D /* DeviceExtend.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		2D90492F233A7808856E8B54 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				LastUpgradeCheck = 1010;
+				ORGANIZATIONNAME = "";
+				TargetAttributes = {
+					4995F88E22832F6D97A04D1E = {
+						CreatedOnToolsVersion = 10.1;
+					};
+				};
+			};
+			buildConfigurationList = DA1CF386DF00B504B4276E92 /* Build configuration list for PBXProject "DeviceExtend" */;
+			compatibilityVersion = "Xcode 9.3";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 1FAE5FD7669586B7D9555B14;
+			productRefGroup = D78159707A3265684473669F /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				4995F88E22832F6D97A04D1E /* DeviceExtend */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		500A6D475582F09B7D44BB95 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				76F5EAD655382C84258B0E90 /* LaunchScreen.storyboard in Resources */,
+				746DFC21AECC477DC8BE70ED /* Images.xcassets in Resources */,
+				11B68C30F63A3511E35BBAB3 /* Localizable.strings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		716FDE25EDE9D23F8EE106D5 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0548237A88D355BB83CFC270 /* main.m in Sources */,
+				1FC3DDA174D9B53345B14CD8 /* AppDelegate.m in Sources */,
+				4BA1CA478230FB25B443B823 /* Net.m in Sources */,
+				9B14D669C6E2E199F0BF192C /* LineClient.m in Sources */,
+				60B71444FFE351EFDDCE578C /* InputClient.m in Sources */,
+				A09219F0E52E8BC4AB070A50 /* Toaster.m in Sources */,
+				D7F18791E05F1277DDAA39D6 /* MainViewController.m in Sources */,
+				990DF78DFDF37798B102B9F8 /* SettingsViewController.m in Sources */,
+				AF6A278B5013AAA87D603D7F /* StreamViewController.m in Sources */,
+				9EE6FC5DDA77B537E8327A7B /* H264Player.m in Sources */,
+				64810F77DF742BD77E86D260 /* AudioPlayer.m in Sources */,
+				7DADA68A829F47FD8D089826 /* AboutViewController.m in Sources */,
+				D4F69253C6A659D349D065D4 /* ControlClient.m in Sources */,
+				AD4C8310F1F735024C5D2DE9 /* Discovery.m in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXVariantGroup section */
+		CB039888D546C4E485A8F1A3 /* Localizable.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				6CBBF3EBDFB7FD33D6BC0BCB /* en */,
+			);
+			name = Localizable.strings;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
+
+/* Begin XCBuildConfiguration section */
+		76022B1D82C622E1A080469D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 8.0;
+				SDKROOT = iphoneos;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				MTL_ENABLE_DEBUG_INFO = YES;
+				ONLY_ACTIVE_ARCH = YES;
+			};
+			name = Debug;
+		};
+		A8A64A44951979E088DD25AC /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 8.0;
+				SDKROOT = iphoneos;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		4051C667306984578A63FB70 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_BITCODE = NO;
+				INFOPLIST_FILE = DeviceExtend/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = duyanh243.deviceextend;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		496AA49FC54781D8EEB44EF2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_BITCODE = NO;
+				INFOPLIST_FILE = DeviceExtend/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = duyanh243.deviceextend;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		DA1CF386DF00B504B4276E92 /* Build configuration list for PBXProject "DeviceExtend" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				76022B1D82C622E1A080469D /* Debug */,
+				A8A64A44951979E088DD25AC /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B0AA97141AD3E3E928BA0EE5 /* Build configuration list for PBXNativeTarget "DeviceExtend" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4051C667306984578A63FB70 /* Debug */,
+				496AA49FC54781D8EEB44EF2 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 2D90492F233A7808856E8B54 /* Project object */;
+}

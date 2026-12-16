@@ -1,0 +1,48 @@
+/* Home */
+"enter_ip_hint" = "Enter computer IP address";
+"connect" = "Connect";
+"searching" = "Searching...";
+"error_empty_ip" = "Please enter an IP address";
+"error_connect_failed" = "Could not connect";
+"pin_title" = "Connection PIN";
+"pin_message" = "Enter the PIN set on the computer.";
+"pin_wrong" = "Wrong PIN. Try again.";
+"pin_hint" = "PIN";
+"waiting_approval" = "Waiting for approval on the computer...";
+"error_pin_locked" = "Too many wrong PINs. Try again in 1 minute.";
+"error_denied" = "The computer denied the connection";
+"error_approve_timeout" = "No one approved the connection in time";
+"error_no_ui" = "This device must be approved directly on the computer first";
+
+/* Settings */
+"settings" = "Settings";
+"decoder" = "Select decoder";
+"decoder_h264" = "H.264";
+"decoder_mjpeg" = "MJPEG";
+"interactive" = "Interactive mode";
+"interactive_touch" = "Touchscreen";
+"interactive_mouse" = "Touchpad mouse (beta)";
+"audio" = "Audio";
+"auto_rotate" = "Auto-rotate sync";
+"auto_res" = "Auto-resolution sync";
+"about" = "About";
+"about_body" = "This app is built to make the most out of older devices, turning their screens into useful secondary displays for your computer - preventing hardware waste and keeping functional devices from becoming e-waste.";
+"about_github" = "GitHub:";
+"about_github_name" = "duyanh243-dev";
+"about_donate" = "Donate:";
+"about_donate_name" = "PayPal";
+"dev_mode_on" = "Developer mode enabled";
+"dev_mode_already" = "No need, you've enabled developer mode.";
+"dev_settings" = "App Developer Settings";
+"dev_mode_switch" = "Developer mode";
+"dev_keep_video_off" = "Receive video while screen is off";
+
+/* Stream */
+"cancel" = "Cancel";
+"disconnect_title" = "Disconnect?";
+"dialog_yes" = "Yes";
+"dialog_no" = "No";
+"error_connection_lost" = "Connection lost";
+"error_kicked" = "Disconnected by the PC";
+"error_audio_connect_failed" = "Could not connect to the audio server";
+"error_input_connect_failed" = "Could not connect to the input server (mouse or touch)";
