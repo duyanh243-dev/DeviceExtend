@@ -1,0 +1,1743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DeviceExtend</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ==========================================================================
+       DeviceExtend UI — Minimal Single-File Desktop Interface
+       - Default theme: Light (white surface).
+       - Dark theme: Uniform neutral gray-white palette across all controls.
+       - Logic values remain empty ("—" or "") with `data-bind`.
+       - Settings contain ONLY the 7 `##` keys from config.cfg in exact order.
+       ========================================================================== */
+
+    :root {
+      --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+      /* Light Theme (Default — crisp white background preserved) */
+      --bg-canvas: #f7f8fa;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f1f3f6;
+      --bg-hover: #e7eaef;
+      --bg-input: #ffffff;
+      --border: #e2e5eb;
+      --border-strong: #c9cfd9;
+
+      --text-primary: #111827;
+      --text-secondary: #4b5563;
+      --text-muted: #6b7280;
+
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-subtle: rgba(37, 99, 235, 0.09);
+      --accent-text: #ffffff;
+
+      --switch-track: #cbd5e1;
+      --switch-thumb: #ffffff;
+      --switch-thumb-active: #ffffff;
+      --shadow-menu: 0 10px 24px -4px rgba(15, 23, 42, 0.12);
+      --radius: 8px;
+    }
+
+    html.dark {
+      /* Dark Theme — uniform gray-white across all surfaces & controls */
+      --bg-canvas: #121214;
+      --bg-surface: #1a1a1d;
+      --bg-subtle: #242428;
+      --bg-hover: #2d2d32;
+      --bg-input: #141417;
+      --border: #2c2c32;
+      --border-strong: #404048;
+
+      --text-primary: #f4f4f5;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+
+      --accent: #e4e4e7;
+      --accent-hover: #ffffff;
+      --accent-subtle: rgba(244, 244, 245, 0.1);
+      --accent-text: #121214;
+
+      --switch-track: #3a3a42;
+      --switch-thumb: #e4e4e7;
+      --switch-thumb-active: #121214;
+      --shadow-menu: 0 12px 28px -4px rgba(0, 0, 0, 0.55);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 180ms ease, color 180ms ease;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+
+    button, input { font-family: inherit; color: inherit; }
+
+    button:focus-visible, input:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Layout */
+    .app-shell {
+      display: flex;
+      height: 100vh;
+      height: 100dvh;
+      width: 100%;
+      overflow: hidden; /* only .viewport scrolls, so the sidebar and top bar never move */
+    }
+
+    .sidebar {
+      width: 224px;
+      flex-shrink: 0;
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px 14px;
+      user-select: none;
+      transition: background-color 180ms ease, border-color 180ms ease;
+    }
+
+    .brand {
+      padding: 2px 10px 16px 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      min-height: 40px;
+      padding: 8px 12px;
+      border: none;
+      border-radius: var(--radius);
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+
+    .nav-btn:hover { background: var(--bg-subtle); color: var(--text-primary); }
+    .nav-btn.is-active { background: var(--accent-subtle); color: var(--text-primary); font-weight: 600; }
+    html:not(.dark) .nav-btn.is-active { color: var(--accent); }
+    .nav-btn svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+      transform-origin: center;
+    }
+
+    .nav-btn:hover svg { transform: scale(1.08); }
+    .nav-btn:active svg { transform: scale(0.92); }
+
+    @keyframes nav-tile-settle {
+      0% { opacity: 0.35; transform: translateY(2.5px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes nav-icon-spin {
+      0% { transform: rotate(-55deg) scale(0.88); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+
+    @keyframes nav-icon-nudge {
+      0% { transform: translateX(-3px) scale(0.92); }
+      55% { transform: translateX(2px) scale(1.06); }
+      100% { transform: translateX(0) scale(1); }
+    }
+
+    .nav-btn[data-nav="dashboard"].is-active svg rect:nth-child(1) {
+      animation: nav-tile-settle 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .nav-btn[data-nav="dashboard"].is-active svg rect:nth-child(2) {
+      animation: nav-tile-settle 220ms cubic-bezier(0.16, 1, 0.3, 1) 40ms both;
+    }
+    .nav-btn[data-nav="dashboard"].is-active svg rect:nth-child(3) {
+      animation: nav-tile-settle 220ms cubic-bezier(0.16, 1, 0.3, 1) 80ms both;
+    }
+    .nav-btn[data-nav="dashboard"].is-active svg rect:nth-child(4) {
+      animation: nav-tile-settle 220ms cubic-bezier(0.16, 1, 0.3, 1) 120ms both;
+    }
+
+    .nav-btn[data-nav="settings"].is-active svg {
+      animation: nav-icon-spin 320ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .nav-btn[data-nav="logs"].is-active svg {
+      animation: nav-icon-nudge 260ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes nav-icon-info {
+      0% { transform: scale(0.86); opacity: 0.5; }
+      60% { transform: scale(1.08); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .nav-btn[data-nav="about"].is-active svg {
+      animation: nav-icon-info 260ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Sidebar Footer — Animated Sun / Moon Theme Toggle */
+    .sidebar-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-left: 6px;
+      padding-right: 4px;
+    }
+
+    .theme-label {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .theme-icon-btn {
+      position: relative;
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      overflow: hidden;
+      transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
+    }
+
+    .theme-icon-btn:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
+    }
+
+    .theme-icon-btn:active {
+      transform: scale(0.94);
+    }
+
+    .theme-icon {
+      position: absolute;
+      width: 17px;
+      height: 17px;
+      transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1), opacity 200ms ease;
+    }
+
+    /* Light active: Sun visible, Moon rotated away */
+    .icon-sun {
+      opacity: 1;
+      transform: rotate(0deg) scale(1);
+    }
+    .icon-moon {
+      opacity: 0;
+      transform: rotate(90deg) scale(0.5);
+    }
+
+    /* Dark active: Moon visible, Sun rotated away */
+    html.dark .icon-sun {
+      opacity: 0;
+      transform: rotate(-90deg) scale(0.5);
+    }
+    html.dark .icon-moon {
+      opacity: 1;
+      transform: rotate(0deg) scale(1);
+    }
+
+    /* Main Workspace */
+    .workspace {
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      height: 58px;
+      padding: 0 28px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      flex-shrink: 0;
+      transition: background-color 180ms ease, border-color 180ms ease;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .view-title {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .topbar-meta {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 36px;
+      padding: 8px 16px;
+      border-radius: var(--radius);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      border: 1px solid transparent;
+      transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+    }
+
+    .btn-primary { background: var(--accent); color: var(--accent-text); }
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-secondary);
+      border-color: var(--border);
+    }
+    .btn-ghost:hover { background: var(--bg-subtle); color: var(--text-primary); }
+
+    .viewport {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 24px max(28px, calc((100% - 1024px) / 2)) 32px max(28px, calc((100% - 1024px) / 2));
+      width: 100%;
+    }
+
+    .view-panel { display: none; flex-direction: column; gap: 20px; }
+    .view-panel.is-active { display: flex; }
+
+    /* Cards */
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      transition: background-color 180ms ease, border-color 180ms ease;
+    }
+
+    .panel-header {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .panel-title { margin: 0; font-size: 14px; font-weight: 600; }
+    .panel-sub { margin: 2px 0 0 0; font-size: 12.5px; color: var(--text-muted); }
+
+    /* 3-Column Runtime Strip */
+    .stat-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      transition: background-color 180ms ease, border-color 180ms ease;
+    }
+
+    .stat-cell {
+      padding: 16px 18px;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .stat-cell:last-child { border-right: none; }
+    .stat-label { font-size: 12px; color: var(--text-muted); }
+    .stat-value { font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* FFmpeg Progress Strip */
+    .ffmpeg-row {
+      padding: 16px 20px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .ffmpeg-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .ffmpeg-speed {
+      flex-shrink: 0;
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1;
+      padding-bottom: 1px;
+      white-space: nowrap;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 3px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 200ms ease;
+    }
+
+    /* Setting Rows (Strictly 7 `##` items, aligned right controls) */
+    .setting-row {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .setting-row:last-child { border-bottom: none; }
+
+    .setting-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .setting-name { font-size: 13.5px; font-weight: 600; }
+    .setting-key { font-size: 12px; color: var(--text-muted); }
+    .setting-desc { font-size: 12px; color: var(--text-muted); }
+    /* One width for every right-hand control */
+    :root { --ctl-w: 240px; }
+    .input-bar, .context-wrap { width: var(--ctl-w); min-width: var(--ctl-w); max-width: var(--ctl-w); }
+    .pin-set-btn {
+      width: calc(var(--ctl-w) / 2); height: 36px; padding: 0 12px; flex-shrink: 0; cursor: pointer; font-size: 13px; font-weight: 600;
+      background: var(--bg-input); color: var(--text-primary); border: 1px solid var(--border-strong);
+      border-radius: var(--radius); transition: border-color 140ms ease, background-color 140ms ease;
+    }
+    .pin-set-btn:hover { background: var(--bg-subtle); }
+    .pin-field { margin-bottom: 8px; }
+    .pin-field .input-bar { width: 100%; max-width: none; min-width: 0; }
+    .cl-head { padding: 14px 20px; border-bottom: 1px solid var(--border); }
+    .cl-row { display: flex; align-items: center; gap: 16px; padding: 12px 20px; border-bottom: 1px solid var(--border); }
+    .cl-row:last-child { border-bottom: none; }
+    .cl-row .setting-meta { flex: 1; min-width: 0; }
+    .cl-disp { min-width: 44px; font-weight: 600; color: var(--accent); }
+    .cl-batt { min-width: 64px; text-align: right; display: inline-flex; align-items: center; justify-content: flex-end; gap: 3px; color: var(--text-secondary); }
+    .cl-bolt { color: #d97706; }
+    .cl-btn { min-height: 32px; padding: 6px 12px; }
+    #clients-list .dev-empty { padding: 22px 0; }
+    .setting-row.is-disabled { opacity: 0.4; pointer-events: none; user-select: none; }
+    .modal.modal-lg { max-width: 640px; padding: 20px 24px 8px; }
+    .dev-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .dev-head h3 { margin: 0; }
+    .dev-x {
+      width: 30px; height: 30px; border: none; border-radius: 6px; background: transparent; color: var(--text-secondary);
+      display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background-color 120ms ease, color 120ms ease;
+    }
+    .dev-x:hover { color: #dc2626; background: rgba(220, 38, 38, 0.1); }
+    html.dark .dev-x:hover { color: #fff; background: #dc2626; }
+    .dev-list { max-height: 60vh; min-height: 120px; overflow-y: auto; margin: 0 -24px; padding: 0 24px 90px; }
+    .dev-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--border); }
+    .dev-row:last-child { border-bottom: none; }
+    .dev-empty { padding: 36px 0; text-align: center; font-size: 13px; color: var(--text-muted); }
+    .context-wrap.dev-wrap { width: 130px; min-width: 130px; max-width: 130px; }
+    .dev-ok .context-label { color: #16a34a; font-weight: 600; }
+    .dev-no .context-label { color: #dc2626; font-weight: 600; }
+    .context-wrap.up .context-menu { top: auto; bottom: calc(100% + 6px); }
+    .context-option.dev-remove { color: #dc2626; }
+    .modal .pin-error { min-height: 16px; margin: 0 0 12px 0; font-size: 12px; color: #dc2626; }
+
+    /* ToggleSwitch */
+    .toggle-switch {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      width: 44px;
+      height: 24px;
+      padding: 2px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: var(--switch-track);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 150ms ease, border-color 150ms ease;
+    }
+
+    .toggle-switch[aria-checked="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .toggle-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 9px;
+      background: var(--switch-thumb);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
+      transform: translateX(0);
+      transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), background-color 150ms ease;
+    }
+
+    .toggle-switch[aria-checked="true"] .toggle-thumb {
+      transform: translateX(20px);
+      background: var(--switch-thumb-active);
+    }
+
+    /* Unified Width for InputBar & ContextMenu (Fixes alignment mismatch) */
+    .input-bar {
+      width: 240px;
+      height: 36px;
+      padding: 0 12px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      font-size: 13px;
+      flex-shrink: 0;
+      transition: border-color 140ms ease, background-color 180ms ease;
+    }
+    .input-bar::placeholder { color: var(--text-muted); }
+    .input-bar:focus { outline: none; border-color: var(--accent); }
+
+    .context-wrap {
+      position: relative;
+      display: inline-block;
+      width: 240px;
+      flex-shrink: 0;
+    }
+
+    .context-trigger {
+      width: 100%;
+      height: 36px;
+      padding: 0 12px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 140ms ease, background-color 140ms ease;
+    }
+
+    .context-trigger:hover {
+      background: var(--bg-subtle);
+    }
+
+    .context-trigger[data-value=""] .context-label { color: var(--text-muted); }
+
+    .context-menu {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 6px);
+      width: 100%;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-menu);
+      padding: 4px;
+      z-index: 40;
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .context-wrap.is-open .context-menu { display: flex; }
+
+    .context-option {
+      width: 100%;
+      padding: 8px 10px;
+      border: none;
+      border-radius: 5px;
+      background: transparent;
+      font-size: 13px;
+      text-align: left;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 120ms ease, color 120ms ease;
+    }
+
+    .context-option:hover { background: var(--bg-subtle); }
+    .context-option[aria-selected="true"] {
+      background: var(--accent-subtle);
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+    html:not(.dark) .context-option[aria-selected="true"] {
+      color: var(--accent);
+    }
+
+    /* Logs */
+    .log-console {
+      min-height: 380px;
+      max-height: 520px;
+      overflow-y: auto;
+      padding: 16px 20px;
+      background: var(--bg-input);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.65;
+      border-bottom-left-radius: 10px;
+      border-bottom-right-radius: 10px;
+    }
+
+    .log-empty {
+      height: 320px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+    }
+
+    .log-line {
+      display: grid;
+      grid-template-columns: 96px 1fr;
+      gap: 12px;
+      padding: 2px 0;
+    }
+    .log-tag { color: var(--text-primary); font-weight: 600; }
+    html:not(.dark) .log-tag { color: var(--accent); }
+    .log-msg { color: var(--text-primary); word-break: break-word; }
+
+    /* About */
+    .about-hero {
+      padding: 24px 24px 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .about-identity {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .about-mark {
+      width: 48px;
+      height: 48px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .about-app-icon {
+      width: 48px;
+      height: 48px;
+      object-fit: contain;
+      display: block;
+    }
+
+    .about-name {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .about-meta {
+      margin-top: 3px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .about-summary {
+      margin: 0;
+      max-width: 64ch;
+      font-size: 14px;
+      line-height: 1.65;
+      color: var(--text-secondary);
+    }
+
+    .about-links {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      transition: background-color 180ms ease, border-color 180ms ease;
+    }
+
+    .about-link-card {
+      padding: 18px 20px;
+      border-right: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      text-decoration: none;
+      color: var(--text-primary);
+      transition: background-color 140ms ease;
+    }
+
+    .about-link-card:last-child {
+      border-right: none;
+    }
+
+    .about-link-card:hover {
+      background: var(--bg-subtle);
+    }
+
+    .about-link-card:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
+
+    .about-link-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .about-link-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .about-link-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .about-link-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .about-link-url {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .about-link-arrow {
+      width: 15px;
+      height: 15px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), color 140ms ease;
+    }
+
+    .about-link-card:hover .about-link-arrow {
+      color: var(--text-primary);
+      transform: translate(2px, -2px);
+    }
+
+    @media (max-width: 860px) {
+      .app-shell { flex-direction: column; }
+      .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border); padding: 12px 16px; }
+      .brand { border-bottom: none; margin-bottom: 8px; padding: 0; }
+      .nav-list { flex-direction: row; overflow-x: auto; }
+      .sidebar-footer { display: none; }
+      .stat-strip, .about-links { grid-template-columns: 1fr; }
+      .stat-cell, .about-link-card { border-right: none; border-bottom: 1px solid var(--border); }
+      .stat-cell:last-child, .about-link-card:last-child { border-bottom: none; }
+      .setting-row { flex-direction: column; align-items: flex-start; gap: 12px; }
+      .input-bar, .context-wrap, .pin-set-btn { width: 100%; max-width: none; min-width: 0; }
+      .context-wrap.dev-wrap { width: 130px; min-width: 130px; }
+    }
+
+    /* ---- additions for the embedded app ---- */
+    .setting-key.dbg { display: none; }
+    body.debug .setting-key.dbg { display: block; }
+    .dbg-inline { display: none; }
+    body.debug .dbg-inline { display: inline; }
+    #plugins { display: flex; flex-direction: column; gap: 20px; }
+    .plugin { max-height: 160px; overflow: hidden; transition: opacity 800ms ease, max-height 800ms ease 100ms, margin 800ms ease, border-width 800ms ease; }
+    .plugin.is-leaving { opacity: 0; max-height: 0; margin-top: -20px; border-width: 0; }
+    .plugin .setting-key.is-error { color: #dc2626; }
+    .progress-fill.indet { width: 35% !important; animation: indet 1.1s ease-in-out infinite alternate; }
+    @keyframes indet { from { margin-left: 0; } to { margin-left: 65%; } }
+    .log-line.is-err .log-msg { color: #dc2626; }
+    .log-line.is-warn .log-msg { color: #d97706; }
+    .toast {
+      position: fixed; right: 24px; bottom: 24px; max-width: 420px; padding: 10px 14px;
+      background: var(--bg-surface); color: var(--text-primary); border: 1px solid var(--border-strong);
+      border-radius: var(--radius); box-shadow: var(--shadow-menu); font-size: 13px;
+      opacity: 0; transform: translateY(6px); pointer-events: none;
+      transition: opacity 200ms ease, transform 200ms ease; z-index: 90;
+    }
+    .toast.is-on { opacity: 1; transform: translateY(0); }
+    .toast.is-error { border-color: #dc2626; color: #dc2626; }
+    .toast.has-action { display: flex; align-items: center; gap: 14px; }
+    .toast.has-action.is-on { pointer-events: auto; }
+    .toast:not(.is-on) { visibility: hidden; }
+    .toast-btn { min-height: 30px; padding: 5px 12px; font-size: 12.5px; }
+    .connect-card { border-color: var(--accent); padding: 16px 20px; display: none; gap: 14px; flex-direction: column; animation: card-in 240ms cubic-bezier(0.16, 1, 0.3, 1); }
+    .connect-card.is-open { display: flex; }
+    @keyframes card-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+    .connect-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+    .connect-title { font-size: 14px; font-weight: 700; }
+    .connect-timer { font-size: 12px; color: var(--text-muted); }
+    .connect-body { font-size: 13.5px; color: var(--text-secondary); word-break: break-word; }
+    .connect-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45); z-index: 100;
+      display: none; align-items: center; justify-content: center; padding: 24px;
+    }
+    .modal-backdrop.is-open { display: flex; }
+    .modal {
+      width: 100%; max-width: 480px; background: var(--bg-surface); border: 1px solid var(--border-strong);
+      border-radius: 12px; box-shadow: var(--shadow-menu); padding: 22px 24px;
+    }
+    .modal h3 { margin: 0 0 10px 0; font-size: 15px; font-weight: 700; }
+    .modal p { margin: 0 0 18px 0; font-size: 13.5px; color: var(--text-secondary); white-space: pre-line; word-break: break-word; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div>
+        <div class="brand">DeviceExtend</div>
+        <nav class="nav-list">
+          <button type="button" class="nav-btn is-active" data-nav="dashboard">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="9" rx="1"></rect>
+              <rect x="14" y="3" width="7" height="5" rx="1"></rect>
+              <rect x="14" y="12" width="7" height="9" rx="1"></rect>
+              <rect x="3" y="16" width="7" height="5" rx="1"></rect>
+            </svg>
+            <span>Dashboard</span>
+          </button>
+
+          <button type="button" class="nav-btn" data-nav="settings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+            <span>Settings</span>
+          </button>
+
+          <button type="button" class="nav-btn" data-nav="logs">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="4 17 10 11 4 5"></polyline>
+              <line x1="12" y1="19" x2="20" y2="19"></line>
+            </svg>
+            <span>Logs</span>
+          </button>
+
+          <button type="button" class="nav-btn" data-nav="about">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"></circle>
+              <line x1="12" y1="16" x2="12" y2="12"></line>
+              <line x1="12" y1="8" x2="12.01" y2="8"></line>
+            </svg>
+            <span>About</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Animated Sun / Moon Theme Toggle (Default: Light) -->
+      <div class="sidebar-footer">
+        <span class="theme-label" id="theme-status-label">Light</span>
+        <button type="button" class="theme-icon-btn" id="theme-toggle-btn" aria-label="Toggle dark mode" aria-pressed="false">
+          <!-- Sun Icon -->
+          <svg class="theme-icon icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2"></path>
+            <path d="M12 20v2"></path>
+            <path d="m4.93 4.93 1.41 1.41"></path>
+            <path d="m17.66 17.66 1.41 1.41"></path>
+            <path d="M2 12h2"></path>
+            <path d="M20 12h2"></path>
+            <path d="m6.34 17.66-1.41 1.41"></path>
+            <path d="m19.07 4.93-1.41 1.41"></path>
+          </svg>
+          <!-- Moon Icon -->
+          <svg class="theme-icon icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="workspace">
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1 class="view-title" id="active-view-title">Dashboard</h1>
+          <div class="topbar-meta">
+            <span>OS: <span class="mono" data-bind="host.os">—</span></span>
+            <span aria-hidden="true">·</span>
+            <span>Ver: <span class="mono" data-bind="app.version">—</span></span>
+            <span class="dbg-inline" aria-hidden="true">·</span>
+            <span class="dbg-inline">Encoder: <span class="mono" data-bind="h264.encoder_active">—</span></span>
+          </div>
+        </div>
+      </header>
+
+      <main class="viewport">
+        <!-- ================================================================
+             VIEW 1: DASHBOARD (Runtime Status + FFmpeg Download Progress)
+             ================================================================ -->
+        <section class="view-panel is-active" id="view-dashboard">
+          <div class="panel connect-card" id="connect-card" role="alertdialog" aria-live="assertive">
+            <div class="connect-head"><span class="connect-title" id="connect-title">Connection request</span><span class="connect-timer mono" id="connect-timer"></span></div>
+            <div class="connect-body" id="connect-body"></div>
+            <div class="connect-actions" id="connect-actions"></div>
+          </div>
+          <div class="stat-strip">
+            <div class="stat-cell">
+              <span class="stat-label">Status</span>
+              <span class="stat-value" data-bind="server.state">—</span>
+            </div>
+            <div class="stat-cell">
+              <span class="stat-label">Client Resolution</span>
+              <span class="stat-value mono" data-bind="ctl.resolution">—</span>
+            </div>
+            <div class="stat-cell">
+              <span class="stat-label">Uptime</span>
+              <span class="stat-value mono" data-bind="server.uptime">—</span>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="cl-head"><span class="setting-name">Connected devices</span></div>
+            <div id="clients-list"><div class="dev-empty">No device connected.</div></div>
+          </div>
+
+          <div id="plugins"></div>
+        </section>
+
+        <!-- ================================================================
+             VIEW 2: SETTINGS (Exact order 1..7 from user request, no extra header/save)
+             ================================================================ -->
+        <section class="view-panel" id="view-settings">
+          <div class="panel">
+            <div class="setting-row">
+              <div class="setting-meta">
+                <span class="setting-name">H.264 Encoder</span>
+                <span class="setting-key dbg mono">[h264_server].encoder</span>
+              </div>
+              <div class="context-wrap" data-section="h264_server" data-key="encoder" data-control="ContextMenu">
+                <button type="button" class="context-trigger" aria-haspopup="listbox" aria-expanded="false" data-value="">
+                  <span class="context-label">—</span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </button>
+                <div class="context-menu" role="listbox">
+                  <button type="button" class="context-option" role="option" data-option-value="auto" aria-selected="false">Auto</button>
+                  <button type="button" class="context-option" role="option" data-option-value="nvenc" aria-selected="false">NVENC</button>
+                  <button type="button" class="context-option" role="option" data-option-value="x264" aria-selected="false">x264</button>
+                </div>
+              </div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-meta">
+                <span class="setting-name">Monitor Output Index</span>
+                <span class="setting-key dbg mono">[monitor_server].output_idx</span>
+              </div>
+              <input type="text" class="input-bar mono" value="" placeholder="auto" spellcheck="false"  aria-label="Monitor Output Index" data-section="monitor_server" data-key="output_idx" data-control="inputbar" />
+            </div>
+            <div class="setting-row">
+              <div class="setting-meta">
+                <span class="setting-name">Show Cursor</span>
+                <span class="setting-desc">Turn off if the cursor is overwritten by another layer.</span>
+                <span class="setting-key dbg mono">[monitor_server].show_cursor</span>
+              </div>
+              <button type="button" role="switch" aria-checked="false" aria-label="Show Cursor" class="toggle-switch" data-section="monitor_server" data-key="show_cursor" data-control="ToggleSwitch" data-value=""><span class="toggle-thumb"></span></button>
+            </div>
+            <div class="setting-row">
+              <div class="setting-meta">
+                <span class="setting-name">Virtual Display Auto-Install</span>
+                <span class="setting-key dbg mono">[virtual_display].idd_auto_install</span>
+              </div>
+              <div class="context-wrap" data-section="virtual_display" data-key="idd_auto_install" data-control="ContextMenu">
+                <button type="button" class="context-trigger" aria-haspopup="listbox" aria-expanded="false" data-value="">
+                  <span class="context-label">—</span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </button>
+                <div class="context-menu" role="listbox">
+                  <button type="button" class="context-option" role="option" data-option-value="ask" aria-selected="false">Ask</button>
+                  <button type="button" class="context-option" role="option" data-option-value="true" aria-selected="false">On</button>
+                  <button type="button" class="context-option" role="option" data-option-value="false" aria-selected="false">Off</button>
+                </div>
+              </div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-meta">
+                <span class="setting-name">Virtual Display Driver URL</span>
+                <span class="setting-key dbg mono">[virtual_display].idd_url</span>
+              </div>
+              <input type="url" class="input-bar mono" value="" placeholder="" spellcheck="false"  aria-label="Virtual Display Driver URL" data-section="virtual_display" data-key="idd_url" data-control="inputbar" />
+            </div>
+            <div class="setting-row">
+              <div class="setting-meta">
+                <span class="setting-name">Scale Threads</span>
+                <span class="setting-key dbg mono">[rust].scale_threads (0 = auto)</span>
+              </div>
+              <input type="text" class="input-bar mono" value="" placeholder="" spellcheck="false"  aria-label="Scale Threads" data-section="rust" data-key="scale_threads" data-control="inputbar" />
+            </div>
+            <div class="setting-row">
+              <div class="setting-meta">
+                <span class="setting-name">Connection Security</span>
+                <span class="setting-key dbg mono">[security].enabled</span>
+              </div>
+              <button type="button" role="switch" aria-checked="false" aria-label="Connection Security" class="toggle-switch" data-section="security" data-key="enabled" data-control="ToggleSwitch" data-value=""><span class="toggle-thumb"></span></button>
+            </div>
+            <div class="setting-row" id="row-pin">
+              <div class="setting-meta">
+                <span class="setting-name">Connection PIN</span>
+                <span class="setting-key dbg mono">[security].pin (empty = no PIN)</span>
+              </div>
+              <button type="button" class="pin-set-btn" id="pin-set" aria-label="Connection PIN">Set</button>
+            </div>
+            <div class="setting-row" id="row-devices">
+              <div class="setting-meta">
+                <span class="setting-name">Devices list</span>
+                <span class="setting-key dbg mono">[security].trusted_devices / rejected_devices</span>
+              </div>
+              <button type="button" class="pin-set-btn" id="dev-open" aria-label="Devices list">Open</button>
+            </div>
+            <div class="setting-row">
+              <div class="setting-meta">
+                <span class="setting-name">Continue running in the system tray.</span>
+                <span class="setting-key dbg mono">[gui].keep_in_tray</span>
+              </div>
+              <button type="button" role="switch" aria-checked="false" aria-label="Continue running in the system tray" class="toggle-switch" data-section="gui" data-key="keep_in_tray" data-control="ToggleSwitch" data-value=""><span class="toggle-thumb"></span></button>
+            </div>
+            <div class="setting-row">
+              <div class="setting-meta">
+                <span class="setting-name">Debug Mode</span>
+                <span class="setting-key dbg mono">[python].debug</span>
+              </div>
+              <button type="button" role="switch" aria-checked="false" aria-label="Debug Mode" class="toggle-switch" data-section="python" data-key="debug" data-control="ToggleSwitch" data-value=""><span class="toggle-thumb"></span></button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             VIEW 3: LOGS (stdout/stderr stream)
+             ================================================================ -->
+        <section class="view-panel" id="view-logs">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Runtime Logs</h2>
+                <p class="panel-sub">Process output stream.</p>
+              </div>
+              <button type="button" class="btn btn-ghost" data-action="logs.clear">Clear</button>
+            </div>
+
+            <div class="log-console" id="log-stream" aria-live="polite">
+              <div class="log-empty" id="log-empty-state">No log output.</div>
+            </div>
+          </div>
+
+          <template id="tpl-log-row">
+            <div class="log-line">
+              <span class="log-tag"></span>
+              <span class="log-msg"></span>
+            </div>
+          </template>
+        </section>
+
+        <!-- ================================================================
+             VIEW 4: ABOUT
+             ================================================================ -->
+        <section class="view-panel" id="view-about">
+          <div class="panel">
+            <div class="about-hero">
+              <div class="about-identity">
+                <div class="about-mark">
+                  <img src="__ICON__" alt="DeviceExtend" class="about-app-icon" />
+                </div>
+                <div>
+                  <h2 class="about-name">DeviceExtend</h2>
+                  <div class="about-meta">
+                    <span>Version <span class="mono" data-bind="app.version">—</span></span>
+                    <span aria-hidden="true">·</span>
+                    <span>Cross-Platform Display Extender</span>
+                  </div>
+                </div>
+              </div>
+
+              <p class="about-summary" data-bind="app.description">—</p>
+            </div>
+          </div>
+
+          <div class="about-links">
+            <a
+              href="https://github.com/duyanh243-dev"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="about-link-card"
+              data-action="about.open_github"
+            >
+              <div class="about-link-left">
+                <span class="about-link-icon" aria-hidden="true">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"></path>
+                    <path d="M9 18c-4.51 2-5-2-7-2"></path>
+                  </svg>
+                </span>
+                <div class="about-link-meta">
+                  <span class="about-link-title">GitHub</span>
+                  <span class="about-link-url mono">github.com/duyanh243-dev</span>
+                </div>
+              </div>
+              <svg class="about-link-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M7 17 17 7"></path>
+                <path d="M7 7h10v10"></path>
+              </svg>
+            </a>
+
+            <a
+              href="https://www.youtube.com/@hoangduyanh952"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="about-link-card"
+              data-action="about.open_youtube"
+            >
+              <div class="about-link-left">
+                <span class="about-link-icon" aria-hidden="true">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"></path>
+                    <path d="m10 15 5-3-5-3v6Z"></path>
+                  </svg>
+                </span>
+                <div class="about-link-meta">
+                  <span class="about-link-title">YouTube</span>
+                  <span class="about-link-url mono">youtube.com/@hoangduyanh952</span>
+                </div>
+              </div>
+              <svg class="about-link-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M7 17 17 7"></path>
+                <path d="M7 7h10v10"></path>
+              </svg>
+            </a>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="modal-backdrop" id="pin-modal" role="dialog" aria-modal="true" aria-labelledby="pin-title">
+    <div class="modal">
+      <h3 id="pin-title">Add a PIN to the connection.</h3>
+      <div class="pin-field">
+        <input type="password" id="pin-input" class="input-bar mono" placeholder="PIN" inputmode="numeric" maxlength="8" autocomplete="off" spellcheck="false" aria-label="PIN" />
+      </div>
+      <p class="pin-error" id="pin-error"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="pin-cancel">Cancel</button>
+        <button type="button" class="btn btn-primary" id="pin-save">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="dev-modal" role="dialog" aria-modal="true" aria-labelledby="dev-title">
+    <div class="modal modal-lg">
+      <div class="dev-head">
+        <h3 id="dev-title">Devices list</h3>
+        <button type="button" class="dev-x" id="dev-close" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="5" y1="5" x2="19" y2="19"></line><line x1="19" y1="5" x2="5" y2="19"></line></svg>
+        </button>
+      </div>
+      <div class="dev-list" id="dev-list"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <h3 id="modal-title"></h3>
+      <p id="modal-body"></p>
+      <div class="modal-actions" id="modal-actions"></div>
+    </div>
+  </div>
+
+  <script>
+(function () {
+  "use strict";
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  function send() { try { window.ipc.postMessage(Array.prototype.join.call(arguments, "\t")); } catch (e) {} }
+
+  // ---- Navigation ----
+  var navBtns = $$("[data-nav]");
+  var panels = $$(".view-panel");
+  var titleEl = $("#active-view-title");
+  navBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var target = btn.getAttribute("data-nav");
+      navBtns.forEach(function (b) { b.classList.remove("is-active"); });
+      btn.classList.add("is-active");
+      panels.forEach(function (p) { p.classList.toggle("is-active", p.id === "view-" + target); });
+      if (titleEl) titleEl.textContent = btn.textContent.trim();
+    });
+  });
+
+  // ---- Theme ----
+  var themeBtn = $("#theme-toggle-btn");
+  var themeLabel = $("#theme-status-label");
+  function setTheme(dark) {
+    document.documentElement.classList.toggle("dark", dark);
+    if (themeBtn) themeBtn.setAttribute("aria-pressed", String(dark));
+    if (themeLabel) themeLabel.textContent = dark ? "Dark" : "Light";
+  }
+  if (themeBtn) {
+    themeBtn.addEventListener("click", function () {
+      var dark = !document.documentElement.classList.contains("dark");
+      setTheme(dark);
+      send("theme", dark ? "dark" : "light");
+    });
+  }
+
+  // ---- Toast (with optional "Restart app" button) ----
+  var toastEl = $("#toast"), toastTimer = null;
+  function toast(text, isErr, restart) {
+    if (!toastEl) return;
+    toastEl.innerHTML = "";
+    var span = document.createElement("span");
+    span.textContent = text;
+    toastEl.appendChild(span);
+    if (restart) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "btn btn-primary toast-btn";
+      b.textContent = "Restart app";
+      b.addEventListener("click", function () { b.disabled = true; send("restart"); });
+      toastEl.appendChild(b);
+    }
+    toastEl.classList.toggle("is-error", !!isErr);
+    toastEl.classList.toggle("has-action", !!restart);
+    toastEl.classList.add("is-on");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove("is-on"); }, restart ? 9000 : (isErr ? 5000 : 2600));
+  }
+
+  // ---- Settings controls ----
+  function setDebug(on) { document.body.classList.toggle("debug", !!on); }
+
+  $$('.toggle-switch[data-control="ToggleSwitch"]').forEach(function (el) {
+    el.addEventListener("click", function () {
+      var next = el.getAttribute("aria-checked") !== "true";
+      el.setAttribute("aria-checked", String(next));
+      el.setAttribute("data-value", String(next));
+      if (el.getAttribute("data-key") === "debug") setDebug(next);
+      if (el.getAttribute("data-key") === "enabled") syncSecurity();
+      send("set", el.getAttribute("data-section"), el.getAttribute("data-key"), String(next));
+    });
+  });
+
+  function closeMenus(except) {
+    $$(".context-wrap.is-open").forEach(function (wrap) {
+      if (wrap !== except) {
+        wrap.classList.remove("is-open");
+        var trig = $(".context-trigger", wrap);
+        if (trig) trig.setAttribute("aria-expanded", "false");
+      }
+    });
+  }
+  function selectOption(wrap, val) {
+    var trigger = $(".context-trigger", wrap), label = $(".context-label", wrap), found = null;
+    $$(".context-option", wrap).forEach(function (o) {
+      var on = o.getAttribute("data-option-value") === val;
+      o.setAttribute("aria-selected", String(on));
+      if (on) found = o;
+    });
+    trigger.setAttribute("data-value", val);
+    if (label) label.textContent = found ? found.textContent.trim() : (val || "—");
+  }
+  $$('.context-wrap[data-control="ContextMenu"]').forEach(function (wrap) {
+    var trigger = $(".context-trigger", wrap);
+    trigger.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var open = !wrap.classList.contains("is-open");
+      closeMenus(wrap);
+      wrap.classList.toggle("is-open", open);
+      trigger.setAttribute("aria-expanded", String(open));
+    });
+    $$(".context-option", wrap).forEach(function (opt) {
+      opt.addEventListener("click", function (e) {
+        e.stopPropagation();
+        var val = opt.getAttribute("data-option-value") || "";
+        selectOption(wrap, val);
+        wrap.classList.remove("is-open");
+        trigger.setAttribute("aria-expanded", "false");
+        send("set", wrap.getAttribute("data-section"), wrap.getAttribute("data-key"), val);
+      });
+    });
+  });
+  document.addEventListener("click", function () { closeMenus(null); });
+
+  $$('input[data-control="inputbar"]').forEach(function (input) {
+    input.addEventListener("change", function () {
+      var v = input.value.trim();
+      if (v === "" && input.getAttribute("data-key") === "output_idx") v = "auto";
+      send("set", input.getAttribute("data-section"), input.getAttribute("data-key"), v);
+    });
+  });
+
+  function applySettings(s) {
+    function ctl(sec, key) { return $('[data-section="' + sec + '"][data-key="' + key + '"]'); }
+    function combo(sec, key, v) { var w = ctl(sec, key); if (w) selectOption(w, v); }
+    function input(sec, key, v) { var i = ctl(sec, key); if (i) i.value = v; }
+    function tog(sec, key, on) {
+      var t = ctl(sec, key);
+      if (t) { t.setAttribute("aria-checked", String(!!on)); t.setAttribute("data-value", String(!!on)); }
+    }
+    combo("h264_server", "encoder", s.encoder);
+    input("monitor_server", "output_idx", s.output_idx === "auto" ? "" : s.output_idx);
+    tog("monitor_server", "show_cursor", s.show_cursor);
+    combo("virtual_display", "idd_auto_install", s.idd_auto);
+    input("virtual_display", "idd_url", s.idd_url);
+    input("rust", "scale_threads", s.scale_threads);
+    tog("security", "enabled", s.security);
+    pinValue = s.pin || "";
+    tog("gui", "keep_in_tray", s.tray);
+    tog("python", "debug", s.debug);
+    setDebug(s.debug);
+    syncSecurity();
+  }
+
+  // ---- Bindings ----
+  var bound = {};
+  function bind(name, text) {
+    text = String(text);
+    if (bound[name] === text) return; // do not touch the DOM when nothing changed (saves repaints on machines without a GPU)
+    bound[name] = text;
+    $$('[data-bind="' + name + '"]').forEach(function (el) { el.textContent = text; });
+  }
+
+  // ---- Plugin panels (FFmpeg / virtual display driver): hidden when already installed, shown while downloading ----
+  var plugins = {};
+  var pluginsEl = $("#plugins");
+  var FADE_AFTER_MS = 10000;
+  function ensurePlugin(p) {
+    var rec = plugins[p.id];
+    if (rec) return rec;
+    var el = document.createElement("div");
+    el.className = "panel plugin";
+    el.innerHTML = '<div class="ffmpeg-row"><div class="ffmpeg-info"><div class="setting-name"></div>' +
+      '<div class="setting-key mono"></div><div class="progress-track"><div class="progress-fill"></div></div></div>' +
+      '<div class="ffmpeg-speed mono"></div></div>';
+    $(".setting-name", el).textContent = p.name;
+    pluginsEl.appendChild(el);
+    rec = plugins[p.id] = { el: el, gone: null };
+    return rec;
+  }
+  function removePlugin(id) {
+    var rec = plugins[id];
+    if (!rec) return;
+    clearTimeout(rec.gone);
+    if (rec.el.parentNode) rec.el.parentNode.removeChild(rec.el);
+    delete plugins[id];
+  }
+  function updatePlugins(list) {
+    list.forEach(function (p) {
+      if (p.phase === "hidden") { removePlugin(p.id); return; }
+      var rec = ensurePlugin(p), el = rec.el;
+      var leaving = p.phase === "ready" && p.ready_ms >= FADE_AFTER_MS;
+      if (leaving && el.classList.contains("is-leaving")) return;
+      var txt = $(".setting-key", el), fill = $(".progress-fill", el), speed = $(".ffmpeg-speed", el);
+      txt.textContent = p.text;
+      txt.classList.toggle("is-error", p.phase === "error");
+      speed.textContent = p.speed || "—";
+      if (p.progress < 0) { fill.classList.add("indet"); fill.style.width = ""; }
+      else { fill.classList.remove("indet"); fill.style.width = Math.round(p.progress * 100) + "%"; }
+      if (leaving) {
+        el.classList.add("is-leaving");
+        rec.gone = setTimeout(function () { removePlugin(p.id); }, 1100);
+      } else {
+        el.classList.remove("is-leaving");
+        clearTimeout(rec.gone);
+      }
+    });
+  }
+
+  // ---- Logs ----
+  var logEl = $("#log-stream");
+  var logTpl = $("#tpl-log-row");
+  var emptyEl = $("#log-empty-state");
+  var MAX_LINES = 4000;
+  function addLogs(lines) {
+    if (!lines.length) return;
+    var nearBottom = logEl.scrollHeight - logEl.scrollTop - logEl.clientHeight < 48;
+    if (emptyEl && emptyEl.parentNode) emptyEl.parentNode.removeChild(emptyEl);
+    var frag = document.createDocumentFragment();
+    lines.forEach(function (l) {
+      var node = logTpl.content.firstElementChild.cloneNode(true);
+      $(".log-tag", node).textContent = l.tag;
+      $(".log-msg", node).textContent = l.msg;
+      if (/^ERR/.test(l.msg)) node.classList.add("is-err");
+      else if (/WARNING/.test(l.msg)) node.classList.add("is-warn");
+      frag.appendChild(node);
+    });
+    logEl.appendChild(frag);
+    while (logEl.children.length > MAX_LINES) logEl.removeChild(logEl.firstChild);
+    if (nearBottom) logEl.scrollTop = logEl.scrollHeight;
+  }
+  function clearLogs() {
+    logEl.innerHTML = "";
+    if (emptyEl) logEl.appendChild(emptyEl);
+  }
+  var clearBtn = $('[data-action="logs.clear"]');
+  if (clearBtn) clearBtn.addEventListener("click", function () { clearLogs(); send("clear"); });
+
+  // ---- Connection request card on the Dashboard ----
+  var card = $("#connect-card"), cardTimer = null;
+  function hideConnect() {
+    clearInterval(cardTimer);
+    if (card) card.classList.remove("is-open");
+  }
+  function showConnect(p) {
+    var nav = $('[data-nav="dashboard"]');
+    if (nav && !nav.classList.contains("is-active")) nav.click(); // jump back to the Dashboard
+    $("#connect-title").textContent = p.title;
+    $("#connect-body").textContent = p.body;
+    var box = $("#connect-actions");
+    box.innerHTML = "";
+    p.buttons.forEach(function (label, i) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "btn " + (i === 0 ? "btn-primary" : "btn-ghost");
+      b.textContent = label;
+      b.addEventListener("click", function () { hideConnect(); send("prompt", String(i)); });
+      box.appendChild(b);
+    });
+    var end = Date.now() + p.ms, timer = $("#connect-timer");
+    function tick() {
+      var left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+      timer.textContent = left + "s";
+      if (left <= 0) hideConnect();
+    }
+    clearInterval(cardTimer);
+    tick();
+    cardTimer = setInterval(tick, 500);
+    card.classList.add("is-open");
+  }
+
+  // ---- Connection PIN popup (the reveal eye is the one Windows draws inside password fields) ----
+  var pinValue = "";
+  var pinModal = $("#pin-modal"), pinInput = $("#pin-input"), pinErr = $("#pin-error");
+  function openPin() {
+    pinInput.value = pinValue;
+    pinErr.textContent = "";
+    pinModal.classList.add("is-open");
+    setTimeout(function () { pinInput.focus(); }, 30);
+  }
+  function closePin() { pinModal.classList.remove("is-open"); }
+  function savePin() {
+    var v = pinInput.value.trim();
+    if (v !== "" && !/^[0-9]{4,8}$/.test(v)) { pinErr.textContent = "PIN must be 4-8 digits."; return; }
+    pinValue = v;
+    closePin();
+    send("set", "security", "pin", v);
+  }
+  $("#pin-set").addEventListener("click", openPin);
+  $("#pin-cancel").addEventListener("click", closePin);
+  $("#pin-save").addEventListener("click", savePin);
+  // Block non-digits before they are inserted (no flicker). Only touch .value when something really has to change (e.g. a paste),
+  // because assigning it makes the browser hide its own "show password" eye button.
+  pinInput.addEventListener("beforeinput", function (e) {
+    if (typeof e.data === "string" && /[^0-9]/.test(e.data)) e.preventDefault();
+  });
+  pinInput.addEventListener("input", function () {
+    var clean = pinInput.value.replace(/[^0-9]/g, "").slice(0, 8);
+    if (clean !== pinInput.value) pinInput.value = clean;
+    if (pinErr.textContent) pinErr.textContent = "";
+  });
+  pinInput.addEventListener("keydown", function (e) { if (e.key === "Enter") savePin(); });
+  pinModal.addEventListener("click", function (e) { if (e.target === pinModal) closePin(); });
+
+  // ---- Devices list popup ----
+  var devModal = $("#dev-modal"), devBox = $("#dev-list"), devCache = [];
+  var CHEVRON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>';
+  function closeDev() { devModal.classList.remove("is-open"); closeMenus(null); }
+  function devMenu(d) {
+    var wrap = document.createElement("div");
+    wrap.className = "context-wrap dev-wrap";
+    var t = document.createElement("button");
+    t.type = "button";
+    t.className = "context-trigger " + (d.allowed ? "dev-ok" : "dev-no");
+    t.setAttribute("aria-haspopup", "listbox");
+    t.innerHTML = '<span class="context-label"></span>' + CHEVRON;
+    $(".context-label", t).textContent = d.allowed ? "Allowed" : "Rejected";
+    var menu = document.createElement("div");
+    menu.className = "context-menu";
+    menu.setAttribute("role", "listbox");
+    [["allowed", "Allowed"], ["rejected", "Rejected"], ["remove", "Remove"]].forEach(function (o) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "context-option" + (o[0] === "remove" ? " dev-remove" : "");
+      b.setAttribute("role", "option");
+      b.setAttribute("aria-selected", String((o[0] === "allowed") === d.allowed && o[0] !== "remove"));
+      b.textContent = o[1];
+      b.addEventListener("click", function (e) {
+        e.stopPropagation();
+        wrap.classList.remove("is-open");
+        if ((o[0] === "allowed" && d.allowed) || (o[0] === "rejected" && !d.allowed)) return;
+        send("device", d.id, o[0]);
+      });
+      menu.appendChild(b);
+    });
+    t.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var open = !wrap.classList.contains("is-open");
+      closeMenus(wrap);
+      if (open) {
+        var r = wrap.getBoundingClientRect(), lr = devBox.getBoundingClientRect();
+        wrap.classList.toggle("up", r.bottom + 130 > lr.bottom && r.top - 130 > lr.top);
+      }
+      wrap.classList.toggle("is-open", open);
+    });
+    wrap.appendChild(t);
+    wrap.appendChild(menu);
+    return wrap;
+  }
+  function renderDevices(list) {
+    devCache = list || [];
+    devBox.innerHTML = "";
+    if (!devCache.length) {
+      var e = document.createElement("div");
+      e.className = "dev-empty";
+      e.textContent = "No devices yet. A device appears here after you choose \u201cAlways allow\u201d for it.";
+      devBox.appendChild(e);
+      return;
+    }
+    devCache.forEach(function (d) {
+      var row = document.createElement("div");
+      row.className = "dev-row";
+      var meta = document.createElement("div");
+      meta.className = "setting-meta";
+      var n = document.createElement("span");
+      n.className = "setting-name";
+      n.textContent = d.name;
+      var id = document.createElement("span");
+      id.className = "setting-key dbg mono dev-id";
+      id.textContent = d.id;
+      meta.appendChild(n);
+      meta.appendChild(id);
+      row.appendChild(meta);
+      row.appendChild(devMenu(d));
+      devBox.appendChild(row);
+    });
+  }
+  $("#dev-open").addEventListener("click", function () {
+    renderDevices(devCache);
+    devModal.classList.add("is-open");
+    send("devices");
+  });
+  $("#dev-close").addEventListener("click", closeDev);
+  devModal.addEventListener("click", function (e) { if (e.target === devModal) closeDev(); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    if (pinModal.classList.contains("is-open")) closePin();
+    else if (devModal.classList.contains("is-open")) closeDev();
+  });
+
+  // Connection PIN and Devices list only make sense while Connection Security is on
+  function syncSecurity() {
+    var t = $('[data-section="security"][data-key="enabled"]');
+    var on = !t || t.getAttribute("aria-checked") === "true";
+    ["#row-pin", "#row-devices"].forEach(function (sel) {
+      var row = $(sel);
+      if (!row) return;
+      row.classList.toggle("is-disabled", !on);
+      row.setAttribute("aria-disabled", String(!on));
+      $$("button", row).forEach(function (b) { b.disabled = !on; });
+    });
+    if (!on) { closePin(); closeDev(); }
+  }
+
+  // ---- Connected devices (Dashboard) ----
+  var clientsBox = $("#clients-list"), clientsSig = "";
+  var BOLT = '<svg class="cl-bolt" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-label="Charging"><path d="M13 2 4 14h6l-1 8 9-12h-6z"></path></svg>';
+  function renderClients(list) {
+    var sig = JSON.stringify(list);
+    if (sig === clientsSig) return;
+    clientsSig = sig;
+    clientsBox.innerHTML = "";
+    if (!list.length) {
+      var e = document.createElement("div");
+      e.className = "dev-empty";
+      e.textContent = "No device connected.";
+      clientsBox.appendChild(e);
+      return;
+    }
+    list.forEach(function (c) {
+      var row = document.createElement("div");
+      row.className = "cl-row";
+      var disp = document.createElement("span");
+      disp.className = "cl-disp mono";
+      disp.textContent = c.display === null ? "n/a" : "#" + c.display;
+      var meta = document.createElement("div");
+      meta.className = "setting-meta";
+      var n = document.createElement("span");
+      n.className = "setting-name";
+      n.textContent = c.name === null ? "n/a" : c.name;
+      var id = document.createElement("span");
+      id.className = "setting-key dbg mono";
+      id.textContent = c.id === null ? "n/a" : c.id;
+      meta.appendChild(n);
+      meta.appendChild(id);
+      var batt = document.createElement("span");
+      batt.className = "cl-batt mono";
+      batt.appendChild(document.createTextNode(c.battery === null ? "n/a" : c.battery + "%"));
+      if (c.charging === true) batt.insertAdjacentHTML("beforeend", BOLT);
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn btn-ghost cl-btn";
+      btn.textContent = "Disconnect";
+      btn.addEventListener("click", function () { send("disconnect", String(c.key)); });
+      row.appendChild(disp);
+      row.appendChild(meta);
+      row.appendChild(batt);
+      row.appendChild(btn);
+      clientsBox.appendChild(row);
+    });
+  }
+
+  // ---- Prompt dialog (questions from the program) ----
+  var modal = $("#modal");
+  function showPrompt(p) {
+    if (p.kind === "connect") { showConnect(p); return; }
+    $("#modal-title").textContent = p.title;
+    $("#modal-body").textContent = p.body;
+    var box = $("#modal-actions");
+    box.innerHTML = "";
+    p.buttons.forEach(function (label, i) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "btn " + (i === 0 ? "btn-primary" : "btn-ghost");
+      b.textContent = label;
+      b.addEventListener("click", function () {
+        modal.classList.remove("is-open");
+        send("prompt", String(i));
+      });
+      box.appendChild(b);
+    });
+    modal.classList.add("is-open");
+  }
+
+  // ---- Links open in the default browser ----
+  $$("a[href]").forEach(function (a) {
+    a.addEventListener("click", function (e) {
+      e.preventDefault();
+      send("open", a.getAttribute("href"));
+    });
+  });
+  document.addEventListener("contextmenu", function (e) {
+    if (!document.body.classList.contains("debug")) e.preventDefault();
+  });
+
+  // ---- Entry point used by Rust: window.__de.push({...}) ----
+  window.__de = {
+    push: function (m) {
+      if (m.init) {
+        bind("host.os", m.init.os);
+        bind("app.version", m.init.version);
+        bind("app.description", m.init.description);
+        setTheme(!!m.init.dark);
+        applySettings(m.init.settings);
+        clearLogs();
+      }
+      if (m.settings) applySettings(m.settings);
+      if (m.status) {
+        bind("server.state", m.status.state + (m.status.state === "Connected" && m.status.device ? " · " + m.status.device : ""));
+        bind("ctl.resolution", m.status.resolution);
+        bind("server.uptime", m.status.uptime);
+      }
+      if (m.encoder !== undefined) bind("h264.encoder_active", m.encoder);
+      if (m.plugins) updatePlugins(m.plugins);
+      if (m.logs) addLogs(m.logs);
+      if (m.devices) renderDevices(m.devices);
+      if (m.clients) renderClients(m.clients);
+      if (m.note) toast(m.note.text, m.note.err, m.note.restart);
+      if (m.prompt) showPrompt(m.prompt);
+      if (m.prompt_cancel) { hideConnect(); modal.classList.remove("is-open"); }
+    }
+  };
+  send("ready");
+})();
+
+  </script>
+</body>
+</html>

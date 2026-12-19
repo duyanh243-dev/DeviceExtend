@@ -1,0 +1,13 @@
+# ffmpeg downloaded automatically, not committed
+**/tools/ffmpeg
+**/tools/ffmpeg.exe
+**/ffmpeg-download.zip
+
+# build output and environment
+rust/target/
+pips/
+__pycache__/
+*.pyc
+devicesextend-crash.log
+deviceextend.log
+data/

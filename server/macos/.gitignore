@@ -1,0 +1,7 @@
+# build output and runtime files
+rust/target/
+data/
+devicesextend-crash.log
+deviceextend.log
+tools/ffmpeg
+.DS_Store

@@ -1,0 +1,3 @@
+# Target macOS 10.13 or later (change if building for a newer release)
+[env]
+MACOSX_DEPLOYMENT_TARGET = "10.13"
