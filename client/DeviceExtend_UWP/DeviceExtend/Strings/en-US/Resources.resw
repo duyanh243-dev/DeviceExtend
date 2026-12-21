@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="enter_ip_hint" xml:space="preserve">
+    <value>Enter computer IP address</value>
+  </data>
+  <data name="connect" xml:space="preserve">
+    <value>Connect</value>
+  </data>
+  <data name="searching" xml:space="preserve">
+    <value>Searching...</value>
+  </data>
+  <data name="error_empty_ip" xml:space="preserve">
+    <value>Please enter an IP address</value>
+  </data>
+  <data name="error_connect_failed" xml:space="preserve">
+    <value>Could not connect</value>
+  </data>
+  <data name="pin_title" xml:space="preserve">
+    <value>Connection PIN</value>
+  </data>
+  <data name="pin_message" xml:space="preserve">
+    <value>Enter the PIN set on the computer.</value>
+  </data>
+  <data name="pin_wrong" xml:space="preserve">
+    <value>Wrong PIN. Try again.</value>
+  </data>
+  <data name="pin_hint" xml:space="preserve">
+    <value>PIN</value>
+  </data>
+  <data name="dialog_ok" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="waiting_approval" xml:space="preserve">
+    <value>Waiting for approval on the computer...</value>
+  </data>
+  <data name="connecting" xml:space="preserve">
+    <value>Connecting...</value>
+  </data>
+  <data name="error_pin_locked" xml:space="preserve">
+    <value>Too many wrong PINs. Try again in 1 minute.</value>
+  </data>
+  <data name="error_denied" xml:space="preserve">
+    <value>The computer denied the connection</value>
+  </data>
+  <data name="error_approve_timeout" xml:space="preserve">
+    <value>No one approved the connection in time</value>
+  </data>
+  <data name="error_no_ui" xml:space="preserve">
+    <value>This device must be approved directly on the computer first</value>
+  </data>
+  <data name="settings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="decoder" xml:space="preserve">
+    <value>Select decoder</value>
+  </data>
+  <data name="decoder_h264" xml:space="preserve">
+    <value>H.264</value>
+  </data>
+  <data name="decoder_mjpeg" xml:space="preserve">
+    <value>MJPEG</value>
+  </data>
+  <data name="interactive" xml:space="preserve">
+    <value>Interactive mode</value>
+  </data>
+  <data name="interactive_touch" xml:space="preserve">
+    <value>Touchscreen</value>
+  </data>
+  <data name="interactive_mouse" xml:space="preserve">
+    <value>Touchpad mouse (beta)</value>
+  </data>
+  <data name="audio" xml:space="preserve">
+    <value>Audio</value>
+  </data>
+  <data name="auto_rotate" xml:space="preserve">
+    <value>Auto-rotate sync (Experimental)</value>
+  </data>
+  <data name="auto_res" xml:space="preserve">
+    <value>Automatically adjusts to the appropriate resolution.</value>
+  </data>
+  <data name="max_res" xml:space="preserve">
+    <value>Maximum stream resolution</value>
+  </data>
+  <data name="max_res_native" xml:space="preserve">
+    <value>Native</value>
+  </data>
+  <data name="max_res_1280" xml:space="preserve">
+    <value>1280 px (long edge)</value>
+  </data>
+  <data name="max_res_960" xml:space="preserve">
+    <value>960 px (long edge)</value>
+  </data>
+  <data name="about" xml:space="preserve">
+    <value>About</value>
+  </data>
+  <data name="about_body" xml:space="preserve">
+    <value>This app is built to make the most out of older devices, turning their screens into useful secondary displays for your computer - preventing hardware waste and keeping functional devices from becoming e-waste.</value>
+  </data>
+  <data name="about_github" xml:space="preserve">
+    <value>GitHub:</value>
+  </data>
+  <data name="about_github_name" xml:space="preserve">
+    <value>duyanh243-dev</value>
+  </data>
+  <data name="about_donate" xml:space="preserve">
+    <value>Donate:</value>
+  </data>
+  <data name="about_donate_name" xml:space="preserve">
+    <value>PayPal</value>
+  </data>
+  <data name="dev_mode_on" xml:space="preserve">
+    <value>Developer mode enabled</value>
+  </data>
+  <data name="dev_mode_already" xml:space="preserve">
+    <value>No need, you've enabled developer mode.</value>
+  </data>
+  <data name="dev_settings" xml:space="preserve">
+    <value>App Developer Settings</value>
+  </data>
+  <data name="dev_mode_switch" xml:space="preserve">
+    <value>Developer mode</value>
+  </data>
+  <data name="dev_keep_video_off" xml:space="preserve">
+    <value>Receive video while screen is off</value>
+  </data>
+  <data name="cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="disconnect_title" xml:space="preserve">
+    <value>Disconnect?</value>
+  </data>
+  <data name="dialog_yes" xml:space="preserve">
+    <value>Yes</value>
+  </data>
+  <data name="dialog_no" xml:space="preserve">
+    <value>No</value>
+  </data>
+  <data name="error_connection_lost" xml:space="preserve">
+    <value>Connection lost</value>
+  </data>
+  <data name="error_kicked" xml:space="preserve">
+    <value>Disconnected by the PC</value>
+  </data>
+  <data name="error_audio_connect_failed" xml:space="preserve">
+    <value>Could not connect to the audio server</value>
+  </data>
+  <data name="error_input_connect_failed" xml:space="preserve">
+    <value>Could not connect to the input server (mouse or touch)</value>
+  </data>
+</root>

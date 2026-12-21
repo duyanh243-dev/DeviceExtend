@@ -25,7 +25,7 @@
 
     CGFloat finalY = window.bounds.size.height - h - 54;
     UIView *toast = [[UIView alloc] initWithFrame:CGRectMake((window.bounds.size.width - w) / 2, finalY, w, h)];
-    toast.backgroundColor = [CARD_COLOR colorWithAlphaComponent:0.95];
+    toast.backgroundColor = TOAST_BG_COLOR;
     toast.layer.cornerRadius = h < 48 ? h / 2.0 : 14.0;
     toast.userInteractionEnabled = NO;
     toast.alpha = 0;

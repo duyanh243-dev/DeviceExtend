@@ -33,6 +33,10 @@ static NSString *const kChangelog =
 
 @implementation AboutViewController
 
+- (UIStatusBarStyle)preferredStatusBarStyle {
+    return [Theme isDark] ? UIStatusBarStyleLightContent : UIStatusBarStyleDefault;
+}
+
 - (BOOL)devModeOn { return [[NSUserDefaults standardUserDefaults] boolForKey:kDevModeKey]; }
 
 - (UIButton *)linkButtonWithTitle:(NSString *)title {
@@ -44,6 +48,48 @@ static NSString *const kChangelog =
     return b;
 }
 
+- (void)applyTheme {
+    self.view.backgroundColor = BG_COLOR;
+    _title.textColor = TEXT_COLOR;
+    _version.textColor = TEXT_SUB_COLOR;
+    _missionCard.backgroundColor = CARD_COLOR;
+
+    NSMutableParagraphStyle *ps = [[NSMutableParagraphStyle alloc] init];
+    ps.alignment = NSTextAlignmentJustified;
+    ps.lineBreakMode = NSLineBreakByWordWrapping;
+    ps.lineSpacing = 3;
+    _body.attributedText = [[NSAttributedString alloc] initWithString:L(@"about_body") attributes:@{
+        NSFontAttributeName: [UIFont systemFontOfSize:15],
+        NSForegroundColorAttributeName: TEXT_BODY_COLOR,
+        NSParagraphStyleAttributeName: ps,
+        NSBaselineOffsetAttributeName: @0 }];
+
+    _linksCard.backgroundColor = CARD_COLOR;
+    _ghLabel.textColor = TEXT_COLOR;
+    _ghButton.tintColor = ACCENT_COLOR;
+    [_linksCard viewWithTag:99].backgroundColor = SEPARATOR_COLOR;
+    _donateLabel.textColor = TEXT_COLOR;
+    _donateButton.tintColor = ACCENT_COLOR;
+
+    _changelogCard.backgroundColor = CARD_COLOR;
+    _changelogHeader.textColor = TEXT_SUB_COLOR;
+    _changelog.textColor = CHANGELOG_TEXT_COLOR;
+    [self setNeedsStatusBarAppearanceUpdate];
+}
+
+- (void)themeChanged {
+    [self applyTheme];
+}
+
+- (void)traitCollectionDidChange:(UITraitCollection *)previousTraitCollection {
+    [super traitCollectionDidChange:previousTraitCollection];
+    [Theme checkSystemThemeChangedWithTraitCollection:self.traitCollection];
+}
+
+- (void)dealloc {
+    [[NSNotificationCenter defaultCenter] removeObserver:self];
+}
+
 - (void)viewDidLoad {
     [super viewDidLoad];
     self.title = L(@"about");
@@ -51,7 +97,7 @@ static NSString *const kChangelog =
 
     _title = [[UILabel alloc] init];
     _title.text = @"DeviceExtend";
-    _title.textColor = [UIColor whiteColor];
+    _title.textColor = TEXT_COLOR;
     _title.font = [UIFont boldSystemFontOfSize:26];
     _title.textAlignment = NSTextAlignmentCenter;
     [self.view addSubview:_title];
@@ -75,15 +121,6 @@ static NSString *const kChangelog =
 
     _body = [[UILabel alloc] init];
     _body.numberOfLines = 0;
-    NSMutableParagraphStyle *ps = [[NSMutableParagraphStyle alloc] init];
-    ps.alignment = NSTextAlignmentJustified;
-    ps.lineBreakMode = NSLineBreakByWordWrapping;
-    ps.lineSpacing = 3;
-    _body.attributedText = [[NSAttributedString alloc] initWithString:L(@"about_body") attributes:@{
-        NSFontAttributeName: [UIFont systemFontOfSize:15],
-        NSForegroundColorAttributeName: [UIColor colorWithWhite:0.86 alpha:1],
-        NSParagraphStyleAttributeName: ps,
-        NSBaselineOffsetAttributeName: @0 }];
     [_missionCard addSubview:_body];
 
     _linksCard = [[UIView alloc] init];
@@ -93,7 +130,7 @@ static NSString *const kChangelog =
 
     _ghLabel = [[UILabel alloc] init];
     _ghLabel.text = L(@"about_github");
-    _ghLabel.textColor = [UIColor whiteColor];
+    _ghLabel.textColor = TEXT_COLOR;
     _ghLabel.font = [UIFont systemFontOfSize:16];
     [_linksCard addSubview:_ghLabel];
     _ghButton = [self linkButtonWithTitle:L(@"about_github_name")];
@@ -107,7 +144,7 @@ static NSString *const kChangelog =
 
     _donateLabel = [[UILabel alloc] init];
     _donateLabel.text = L(@"about_donate");
-    _donateLabel.textColor = [UIColor whiteColor];
+    _donateLabel.textColor = TEXT_COLOR;
     _donateLabel.font = [UIFont systemFontOfSize:16];
     [_linksCard addSubview:_donateLabel];
     _donateButton = [self linkButtonWithTitle:L(@"about_donate_name")];
@@ -130,16 +167,19 @@ static NSString *const kChangelog =
     _changelog.scrollEnabled = YES;
     _changelog.alwaysBounceVertical = YES;
     _changelog.backgroundColor = [UIColor clearColor];
-    _changelog.textColor = [UIColor colorWithWhite:0.65 alpha:1];
+    _changelog.textColor = CHANGELOG_TEXT_COLOR;
     _changelog.font = [UIFont systemFontOfSize:12];
     [_changelogCard addSubview:_changelog];
 
     _taps = [self devModeOn] ? 5 : 0;
+    [self applyTheme];
     [self refreshMode];
+    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(themeChanged) name:kThemeChangedNotification object:nil];
 }
 
 - (void)viewWillAppear:(BOOL)animated {
     [super viewWillAppear:animated];
+    [self applyTheme];
     [self refreshMode];
 }
 

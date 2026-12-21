@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/m3_background</item>
+        <item name="android:statusBarColor">@color/m3_background</item>
+        <item name="android:navigationBarColor">@color/m3_background</item>
+        <item name="android:colorPrimary">@color/m3_primary</item>
+        <item name="android:colorAccent">@color/m3_primary</item>
+        <item name="android:textColorPrimary">@color/m3_on_surface</item>
+        <item name="android:textColorSecondary">@color/m3_on_surface_variant</item>
+        <item name="android:alertDialogTheme">@style/M3AlertDialog</item>
+        <item name="android:popupMenuStyle">@style/M3PopupMenu</item>
+    </style>
+
+    <style name="AppThemeLight" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#F3F5FA</item>
+        <item name="android:statusBarColor">#F3F5FA</item>
+        <item name="android:navigationBarColor">#F3F5FA</item>
+        <item name="android:colorPrimary">#006684</item>
+        <item name="android:colorAccent">#006684</item>
+        <item name="android:textColorPrimary">#191C20</item>
+        <item name="android:textColorSecondary">#44474F</item>
+        <item name="android:alertDialogTheme">@style/M3AlertDialogLight</item>
+        <item name="android:popupMenuStyle">@style/M3PopupMenuLight</item>
+    </style>
+
+    <style name="SplashTheme" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/m3_splash_bg</item>
+        <item name="android:statusBarColor">@color/m3_splash_bg</item>
+        <item name="android:navigationBarColor">@color/m3_splash_bg</item>
+    </style>
+
+    <style name="M3PopupMenu" parent="android:Widget.Material.PopupMenu">
+        <item name="android:popupBackground">@drawable/m3_popup_bg</item>
+    </style>
+
+    <style name="M3PopupMenuLight" parent="android:Widget.Material.Light.PopupMenu">
+        <item name="android:popupBackground">@drawable/m3_popup_bg_light</item>
+    </style>
+
+    <style name="M3AlertDialog" parent="android:Theme.Material.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/m3_dialog_bg</item>
+        <item name="android:colorAccent">@color/m3_primary</item>
+        <item name="android:textColorPrimary">@color/m3_on_surface</item>
+        <item name="android:textColorSecondary">@color/m3_on_surface_variant</item>
+    </style>
+
+    <style name="M3AlertDialogLight" parent="android:Theme.Material.Light.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/m3_dialog_bg_light</item>
+        <item name="android:colorAccent">#006684</item>
+        <item name="android:textColorPrimary">#191C20</item>
+        <item name="android:textColorSecondary">#44474F</item>
+    </style>
+
+    <style name="M3PageTitle">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:paddingLeft">8dp</item>
+        <item name="android:paddingRight">8dp</item>
+        <item name="android:paddingTop">12dp</item>
+        <item name="android:paddingBottom">16dp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textColor">@color/m3_on_surface</item>
+        <item name="android:textSize">28sp</item>
+    </style>
+
+    <style name="M3SectionLabel">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:paddingLeft">12dp</item>
+        <item name="android:paddingTop">12dp</item>
+        <item name="android:paddingBottom">8dp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textColor">@color/m3_primary</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <style name="M3BackButton">
+        <item name="android:layout_width">48dp</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:background">@drawable/m3_back_button_bg</item>
+        <item name="android:contentDescription">@string/back</item>
+        <item name="android:padding">12dp</item>
+        <item name="android:scaleType">fitCenter</item>
+        <item name="android:src">@drawable/m3_arrow_back</item>
+    </style>
+
+    <style name="M3Card">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginBottom">12dp</item>
+        <item name="android:background">@drawable/m3_card_bg</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:paddingTop">0dp</item>
+        <item name="android:paddingBottom">0dp</item>
+    </style>
+
+    <style name="M3Divider">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">1dp</item>
+        <item name="android:layout_marginLeft">16dp</item>
+        <item name="android:layout_marginRight">16dp</item>
+        <item name="android:background">@color/m3_surface_container_highest</item>
+    </style>
+
+    <style name="M3Switch">
+        <item name="android:layout_width">52dp</item>
+        <item name="android:layout_height">32dp</item>
+        <item name="android:clickable">false</item>
+        <item name="android:focusable">false</item>
+    </style>
+
+    <style name="SettingsRow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@drawable/m3_row_middle</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:minHeight">60dp</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:paddingLeft">16dp</item>
+        <item name="android:paddingRight">16dp</item>
+        <item name="android:paddingTop">12dp</item>
+        <item name="android:paddingBottom">12dp</item>
+    </style>
+
+    <style name="SettingsOptionRow" parent="SettingsRow">
+        <item name="android:minHeight">52dp</item>
+        <item name="android:paddingLeft">36dp</item>
+    </style>
+
+    <style name="SettingsText">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:paddingRight">12dp</item>
+        <item name="android:textColor">@color/m3_on_surface</item>
+        <item name="android:textSize">16sp</item>
+    </style>
+</resources>

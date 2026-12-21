@@ -1,0 +1,243 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/settings_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/m3_background">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingTop="4dp"
+            android:paddingBottom="16dp">
+
+            <ImageButton
+                android:id="@+id/back_button"
+                style="@style/M3BackButton" />
+
+            <TextView
+                android:id="@+id/settings_title"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="4dp"
+                android:layout_weight="1"
+                android:fontFamily="sans-serif-medium"
+                android:text="@string/settings"
+                android:textColor="@color/m3_on_surface"
+                android:textSize="26sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/settings_card_1"
+            style="@style/M3Card">
+
+            <LinearLayout
+                android:id="@+id/row_decoder"
+                style="@style/SettingsRow"
+                android:background="@drawable/m3_row_top">
+
+                <TextView
+                    android:id="@+id/label_decoder"
+                    style="@style/SettingsText"
+                    android:text="@string/decoder" />
+
+                <TextView
+                    android:id="@+id/decoder_value"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:textColor="@color/m3_primary"
+                    android:textSize="14sp" />
+
+                <ImageView
+                    android:id="@+id/chevron_decoder"
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:layout_marginLeft="6dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/m3_chevron_down" />
+            </LinearLayout>
+
+            <View
+                android:id="@+id/divider_interactive"
+                style="@style/M3Divider" />
+
+            <LinearLayout
+                android:id="@+id/row_interactive"
+                style="@style/SettingsRow"
+                android:background="@drawable/m3_row_middle">
+
+                <TextView
+                    android:id="@+id/label_interactive"
+                    style="@style/SettingsText"
+                    android:text="@string/interactive" />
+
+                <TextView
+                    android:id="@+id/interactive_value"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:textColor="@color/m3_primary"
+                    android:textSize="14sp" />
+
+                <ImageView
+                    android:id="@+id/chevron_interactive"
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:layout_marginLeft="6dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/m3_chevron_down" />
+            </LinearLayout>
+
+            <View
+                android:id="@+id/divider_audio"
+                style="@style/M3Divider" />
+
+            <LinearLayout
+                android:id="@+id/row_audio"
+                style="@style/SettingsRow"
+                android:background="@drawable/m3_row_middle">
+
+                <TextView
+                    android:id="@+id/label_audio"
+                    style="@style/SettingsText"
+                    android:text="@string/audio" />
+
+                <com.duyanh243.deviceextend.M3SwitchView
+                    android:id="@+id/audio_switch"
+                    style="@style/M3Switch" />
+            </LinearLayout>
+
+            <View
+                android:id="@+id/divider_auto_res"
+                style="@style/M3Divider" />
+
+            <LinearLayout
+                android:id="@+id/row_auto_res"
+                style="@style/SettingsRow"
+                android:background="@drawable/m3_row_middle">
+
+                <TextView
+                    android:id="@+id/label_auto_res"
+                    style="@style/SettingsText"
+                    android:text="@string/auto_res" />
+
+                <com.duyanh243.deviceextend.M3SwitchView
+                    android:id="@+id/auto_res_switch"
+                    style="@style/M3Switch" />
+            </LinearLayout>
+
+            <View
+                android:id="@+id/divider_auto_rotate"
+                style="@style/M3Divider" />
+
+            <LinearLayout
+                android:id="@+id/row_auto_rotate"
+                style="@style/SettingsRow"
+                android:background="@drawable/m3_row_bottom">
+
+                <TextView
+                    android:id="@+id/label_auto_rotate"
+                    style="@style/SettingsText"
+                    android:text="@string/auto_rotate" />
+
+                <com.duyanh243.deviceextend.M3SwitchView
+                    android:id="@+id/auto_rotate_switch"
+                    style="@style/M3Switch" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/settings_card_2"
+            style="@style/M3Card">
+
+            <LinearLayout
+                android:id="@+id/row_hide_mouse"
+                style="@style/SettingsRow"
+                android:background="@drawable/m3_row_single">
+
+                <TextView
+                    android:id="@+id/label_hide_mouse"
+                    style="@style/SettingsText"
+                    android:text="@string/hide_mouse_icon" />
+
+                <com.duyanh243.deviceextend.M3SwitchView
+                    android:id="@+id/hide_mouse_switch"
+                    style="@style/M3Switch" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/settings_card_3"
+            style="@style/M3Card">
+
+            <LinearLayout
+                android:id="@+id/row_theme"
+                style="@style/SettingsRow"
+                android:background="@drawable/m3_row_top">
+
+                <TextView
+                    android:id="@+id/label_theme"
+                    style="@style/SettingsText"
+                    android:text="@string/theme" />
+
+                <TextView
+                    android:id="@+id/theme_value"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:textColor="@color/m3_primary"
+                    android:textSize="14sp" />
+
+                <ImageView
+                    android:id="@+id/chevron_theme"
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:layout_marginLeft="6dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/m3_chevron_down" />
+            </LinearLayout>
+
+            <View
+                android:id="@+id/divider_dev"
+                style="@style/M3Divider"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:id="@+id/row_dev"
+                style="@style/SettingsRow"
+                android:background="@drawable/m3_row_middle"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/label_dev"
+                    style="@style/SettingsText"
+                    android:text="@string/dev_settings" />
+            </LinearLayout>
+
+            <View
+                android:id="@+id/divider_about"
+                style="@style/M3Divider" />
+
+            <LinearLayout
+                android:id="@+id/row_about"
+                style="@style/SettingsRow"
+                android:background="@drawable/m3_row_bottom">
+
+                <TextView
+                    android:id="@+id/label_about"
+                    style="@style/SettingsText"
+                    android:text="@string/about" />
+            </LinearLayout>
+        </LinearLayout>
+
+    </LinearLayout>
+</ScrollView>

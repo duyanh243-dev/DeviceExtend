@@ -1,0 +1,72 @@
+<Page
+    x:Class="DeviceExtend.DeveloperSettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Background="{ThemeResource MicaBackgroundBrush}">
+
+    <Grid x:Name="RootGrid">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <TextBlock x:Name="TitleText" FontSize="24" FontWeight="SemiBold"
+                   Foreground="{ThemeResource PrimaryTextBrush}" Margin="16,18,16,12" />
+
+        <ScrollViewer Grid.Row="1"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollMode="Disabled"
+                      HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="16,0,16,24" MaxWidth="620" HorizontalAlignment="Stretch">
+                <Border Background="{ThemeResource CardSurfaceBrush}"
+                        BorderBrush="{ThemeResource CardStrokeBrush}"
+                        BorderThickness="1"
+                        CornerRadius="4"
+                        Padding="14,12"
+                        Margin="0,0,0,4">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <FontIcon Glyph="&#xE943;" FontFamily="Segoe MDL2 Assets" FontSize="16"
+                                  Foreground="{ThemeResource CardIconBrush}" Margin="0,0,12,0" VerticalAlignment="Center" />
+                        <TextBlock x:Name="DevModeTitle" Grid.Column="1" FontSize="14"
+                                   Foreground="{ThemeResource PrimaryTextBrush}"
+                                   TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,10,0" />
+                        <ToggleSwitch x:Name="DevModeSwitch" Grid.Column="2"
+                                      Style="{StaticResource FluentToggleSwitchStyle}"
+                                      HorizontalAlignment="Right" VerticalAlignment="Center"
+                                      Toggled="Switch_Toggled" />
+                    </Grid>
+                </Border>
+
+                <Border x:Name="KeepVideoCard"
+                        Background="{ThemeResource CardSurfaceBrush}"
+                        BorderBrush="{ThemeResource CardStrokeBrush}"
+                        BorderThickness="1"
+                        CornerRadius="4"
+                        Padding="14,12"
+                        Margin="0,0,0,4">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <FontIcon Glyph="&#xE708;" FontFamily="Segoe MDL2 Assets" FontSize="16"
+                                  Foreground="{ThemeResource CardIconBrush}" Margin="0,0,12,0" VerticalAlignment="Center" />
+                        <TextBlock x:Name="KeepVideoTitle" Grid.Column="1" FontSize="14"
+                                   Foreground="{ThemeResource PrimaryTextBrush}"
+                                   TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,10,0" />
+                        <ToggleSwitch x:Name="KeepVideoSwitch" Grid.Column="2"
+                                      Style="{StaticResource FluentToggleSwitchStyle}"
+                                      HorizontalAlignment="Right" VerticalAlignment="Center"
+                                      Toggled="Switch_Toggled" />
+                    </Grid>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Page>

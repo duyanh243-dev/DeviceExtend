@@ -40,6 +40,10 @@ static NSString *const kLastIP = @"last_ip";
 
 @implementation MainViewController
 
+- (UIStatusBarStyle)preferredStatusBarStyle {
+    return [Theme isDark] ? UIStatusBarStyleLightContent : UIStatusBarStyleDefault;
+}
+
 - (UIImage *)displayGlyphImage {
     CGSize size = CGSizeMake(22, 22);
     UIGraphicsBeginImageContextWithOptions(size, NO, 0);
@@ -62,26 +66,94 @@ static NSString *const kLastIP = @"last_ip";
     return img;
 }
 
+- (void)applyTheme {
+    BOOL dark = [Theme isDark];
+    self.view.backgroundColor = BG_COLOR;
+    _logo.image = [Theme homeLogoImage];
+    _titleLabel.textColor = TEXT_COLOR;
+
+    _settingsButton.tintColor = TEXT_COLOR;
+
+    _ipBar.backgroundColor = CARD_COLOR;
+    _ipField.textColor = TEXT_COLOR;
+    _ipField.attributedPlaceholder = [[NSAttributedString alloc]
+        initWithString:L(@"enter_ip_hint")
+            attributes:@{ NSForegroundColorAttributeName : TEXT_SUB_COLOR }];
+    _ipField.keyboardAppearance = dark ? UIKeyboardAppearanceDark : UIKeyboardAppearanceLight;
+    _ipField.tintColor = ACCENT_COLOR;
+    _connectButton.backgroundColor = ACCENT_COLOR;
+
+    _sectionLabel.textColor = TEXT_SUB_COLOR;
+    _listContainer.backgroundColor = CARD_COLOR;
+    _scanSpinner.color = TEXT_SUB_COLOR;
+    _searching.textColor = TEXT_SUB_COLOR;
+
+    _spinner.color = dark ? [UIColor whiteColor] : TEXT_SUB_COLOR;
+    _cancelButton.tintColor = TEXT_SUB_COLOR;
+    _statusLabel.textColor = TEXT_SUB_COLOR;
+
+    if (_movingRow != nil) {
+        _movingRow.backgroundColor = CARD_COLOR;
+        ((UILabel *)[_movingRow viewWithTag:1]).textColor = TEXT_COLOR;
+        ((UILabel *)[_movingRow viewWithTag:2]).textColor = TEXT_SUB_COLOR;
+        UIButton *mb = (UIButton *)[_movingRow viewWithTag:3];
+        [mb setTitleColor:TEXT_COLOR forState:UIControlStateNormal];
+        mb.backgroundColor = SURFACE_COLOR;
+        ((UIImageView *)[_movingRow viewWithTag:4]).image = [self displayGlyphImage];
+    }
+
+    if (!_connecting) {
+        UIImage *glyph = [self displayGlyphImage];
+        UIColor *textCol = TEXT_COLOR;
+        UIColor *subCol = TEXT_SUB_COLOR;
+        UIColor *surfCol = SURFACE_COLOR;
+        UIColor *sepCol = SEPARATOR_COLOR;
+        for (UIView *row in _listScroll.subviews) {
+            ((UILabel *)[row viewWithTag:1]).textColor = textCol;
+            ((UILabel *)[row viewWithTag:2]).textColor = subCol;
+            UIButton *b = (UIButton *)[row viewWithTag:3];
+            [b setTitleColor:textCol forState:UIControlStateNormal];
+            b.backgroundColor = surfCol;
+            ((UIImageView *)[row viewWithTag:4]).image = glyph;
+            [row viewWithTag:5].backgroundColor = sepCol;
+        }
+    }
+    [self setNeedsStatusBarAppearanceUpdate];
+}
+
+- (void)themeChanged {
+    [self applyTheme];
+}
+
+- (void)traitCollectionDidChange:(UITraitCollection *)previousTraitCollection {
+    [super traitCollectionDidChange:previousTraitCollection];
+    [Theme checkSystemThemeChangedWithTraitCollection:self.traitCollection];
+}
+
+- (void)dealloc {
+    [[NSNotificationCenter defaultCenter] removeObserver:self];
+}
+
 - (void)viewDidLoad {
     [super viewDidLoad];
     self.view.backgroundColor = BG_COLOR;
 
-    _logo = [[UIImageView alloc] initWithImage:[UIImage imageNamed:@"home_logo"]];
+    _logo = [[UIImageView alloc] initWithImage:[Theme homeLogoImage]];
     _logo.contentMode = UIViewContentModeScaleAspectFit;
-    _logo.layer.cornerRadius = 18;
     _logo.clipsToBounds = YES;
     [self.view addSubview:_logo];
 
     _titleLabel = [[UILabel alloc] init];
     _titleLabel.text = @"DeviceExtend";
-    _titleLabel.textColor = [UIColor whiteColor];
+    _titleLabel.textColor = TEXT_COLOR;
     _titleLabel.font = [UIFont boldSystemFontOfSize:26];
     _titleLabel.textAlignment = NSTextAlignmentCenter;
     [self.view addSubview:_titleLabel];
 
     _settingsButton = [UIButton buttonWithType:UIButtonTypeCustom];
-    UIImage *gear = [[UIImage imageNamed:@"settings_ico"] imageWithRenderingMode:UIImageRenderingModeAlwaysOriginal];
+    UIImage *gear = [[UIImage imageNamed:@"settings_ico"] imageWithRenderingMode:UIImageRenderingModeAlwaysTemplate];
     [_settingsButton setImage:gear forState:UIControlStateNormal];
+    _settingsButton.tintColor = TEXT_COLOR;
     _settingsButton.imageView.contentMode = UIViewContentModeScaleAspectFit;
     _settingsButton.imageEdgeInsets = UIEdgeInsetsMake(9, 9, 9, 9);
     _settingsButton.accessibilityLabel = L(@"settings");
@@ -95,13 +167,13 @@ static NSString *const kLastIP = @"last_ip";
 
     _ipField = [[UITextField alloc] init];
     _ipField.backgroundColor = [UIColor clearColor];
-    _ipField.textColor = [UIColor whiteColor];
+    _ipField.textColor = TEXT_COLOR;
     _ipField.font = [UIFont systemFontOfSize:15];
     _ipField.attributedPlaceholder = [[NSAttributedString alloc]
         initWithString:L(@"enter_ip_hint")
             attributes:@{ NSForegroundColorAttributeName : TEXT_SUB_COLOR }];
     _ipField.keyboardType = UIKeyboardTypeURL;
-    _ipField.keyboardAppearance = UIKeyboardAppearanceDark;
+    _ipField.keyboardAppearance = [Theme isDark] ? UIKeyboardAppearanceDark : UIKeyboardAppearanceLight;
     _ipField.autocorrectionType = UITextAutocorrectionTypeNo;
     _ipField.autocapitalizationType = UITextAutocapitalizationTypeNone;
     _ipField.returnKeyType = UIReturnKeyGo;
@@ -152,6 +224,7 @@ static NSString *const kLastIP = @"last_ip";
     [_listContainer addSubview:_listScroll];
 
     _spinner = [[UIActivityIndicatorView alloc] initWithActivityIndicatorStyle:UIActivityIndicatorViewStyleWhiteLarge];
+    _spinner.color = [Theme isDark] ? [UIColor whiteColor] : TEXT_SUB_COLOR;
     _spinner.hidesWhenStopped = YES;
     _spinner.alpha = 0;
     [self.view addSubview:_spinner];
@@ -181,11 +254,14 @@ static NSString *const kLastIP = @"last_ip";
         s->_entries = entries;
         if (!s->_connecting) [s reloadList];
     };
+
+    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(themeChanged) name:kThemeChangedNotification object:nil];
 }
 
 - (void)viewWillAppear:(BOOL)animated {
     [super viewWillAppear:animated];
     [self.navigationController setNavigationBarHidden:YES animated:animated];
+    [self applyTheme];
 }
 
 - (void)viewDidAppear:(BOOL)animated {
@@ -200,7 +276,9 @@ static NSString *const kLastIP = @"last_ip";
 
 - (void)viewWillDisappear:(BOOL)animated {
     [super viewWillDisappear:animated];
-    [[NSNotificationCenter defaultCenter] removeObserver:self];
+    NSNotificationCenter *nc = [NSNotificationCenter defaultCenter];
+    [nc removeObserver:self name:UIApplicationDidBecomeActiveNotification object:nil];
+    [nc removeObserver:self name:UIApplicationWillResignActiveNotification object:nil];
     [_discovery stop];
     if (!_connecting) {
         _entries = @[];
@@ -238,7 +316,7 @@ static const CGFloat kRowH = 58;
         iv.contentMode = UIViewContentModeScaleAspectFit;
         [row addSubview:iv];
 
-        UILabel *name = [self rowLabelWithSize:16 color:[UIColor whiteColor] tag:1];
+        UILabel *name = [self rowLabelWithSize:16 color:TEXT_COLOR tag:1];
         name.text = [e[@"name"] length] ? e[@"name"] : @"PC";
         [row addSubview:name];
 
@@ -249,7 +327,7 @@ static const CGFloat kRowH = 58;
         UIButton *b = [UIButton buttonWithType:UIButtonTypeCustom];
         b.tag = 3;
         [b setTitle:L(@"connect") forState:UIControlStateNormal];
-        [b setTitleColor:[UIColor whiteColor] forState:UIControlStateNormal];
+        [b setTitleColor:TEXT_COLOR forState:UIControlStateNormal];
         b.titleLabel.font = [UIFont boldSystemFontOfSize:13];
         b.backgroundColor = SURFACE_COLOR;
         b.layer.cornerRadius = 15;
@@ -299,15 +377,14 @@ static const CGFloat kRowH = 58;
         CGFloat half = W / 2;
         cw = MIN(300, half - 28);
         CGFloat leftX = (half - cw) / 2;
-        CGFloat leftH = 56 + 10 + 24 + 18 + 48;
+        CGFloat leftH = 58 + 10 + 24 + 18 + 48;
         CGFloat t = MAX(topInset + 14, (H - leftH) / 2);
 
-        _logo.frame = CGRectMake(leftX + (cw - 56) / 2, t, 56, 56);
-        _logo.layer.cornerRadius = 14;
+        _logo.frame = CGRectMake(leftX + (cw - 64) / 2, t, 64, 58);
         _titleLabel.font = [UIFont boldSystemFontOfSize:20];
-        _titleLabel.frame = CGRectMake(leftX, t + 56 + 10, cw, 24);
+        _titleLabel.frame = CGRectMake(leftX, t + 58 + 10, cw, 24);
 
-        CGFloat barY = t + 56 + 10 + 24 + 18;
+        CGFloat barY = t + 58 + 10 + 24 + 18;
         _ipBar.frame = CGRectMake(leftX, barY, cw, 48);
         _ipField.frame = CGRectMake(14, 0, cw - 14 - 88 - 10, 48);
         _connectButton.frame = CGRectMake(cw - 88 - 5, 5, 88, 38);
@@ -322,15 +399,14 @@ static const CGFloat kRowH = 58;
     } else {
         cw = MIN(360, W - 40);
         CGFloat x = (W - cw) / 2;
-        CGFloat blockH = 84 + 14 + 32 + 24 + 50;
+        CGFloat blockH = 92 + 12 + 32 + 24 + 50;
         CGFloat top = MAX(topInset + 38, H * 0.34 - blockH / 2);
 
-        _logo.frame = CGRectMake((W - 84) / 2, top, 84, 84);
-        _logo.layer.cornerRadius = 18;
+        _logo.frame = CGRectMake((W - 96) / 2, top, 96, 92);
         _titleLabel.font = [UIFont boldSystemFontOfSize:26];
-        _titleLabel.frame = CGRectMake(20, top + 84 + 14, W - 40, 32);
+        _titleLabel.frame = CGRectMake(20, top + 92 + 12, W - 40, 32);
 
-        CGFloat barY = top + 84 + 14 + 32 + 24;
+        CGFloat barY = top + 92 + 12 + 32 + 24;
         _ipBar.frame = CGRectMake(x, barY, cw, 50);
         _ipField.frame = CGRectMake(16, 0, cw - 16 - 92 - 10, 50);
         _connectButton.frame = CGRectMake(cw - 92 - 5, 5, 92, 40);

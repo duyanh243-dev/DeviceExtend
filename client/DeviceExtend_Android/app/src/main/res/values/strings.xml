@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DeviceExtend</string>
+
+    <string name="enter_ip_hint">Enter computer IP address</string>
+    <string name="connect">Connect</string>
+    <string name="connecting">Connecting...</string>
+    <string name="searching">Searching...</string>
+    <string name="error_empty_ip">Please enter an IP address</string>
+    <string name="error_connect_failed">Could not connect</string>
+
+    <string name="settings">Settings</string>
+    <string name="back">Back</string>
+    <string name="theme">Theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="decoder">Select decoder</string>
+    <string name="decoder_h264">H.264</string>
+    <string name="decoder_mjpeg">MJPEG</string>
+    <string name="interactive">Interactive mode</string>
+    <string name="interactive_touch">Touchscreen</string>
+    <string name="interactive_mouse">Touchpad mouse (Beta)</string>
+    <string name="audio">Audio</string>
+    <string name="auto_res">Auto-resolution sync</string>
+    <string name="auto_rotate">Auto-rotate sync (Beta)</string>
+    <string name="hide_mouse_icon">Hide mouse icon</string>
+    <string name="use_root_keyboard">Use regular keyboard keys for ROOT access.</string>
+    <string name="diverse_mouse_movements">Diverse mouse movements</string>
+    <string name="uses_root">Uses ROOT</string>
+    <string name="dev_settings">Developer settings</string>
+    <string name="dev_mode_switch">Developer mode</string>
+    <string name="about">About</string>
+
+    <string name="about_body">This app is built to make the most out of older devices, turning their screens into useful secondary displays for your computer - preventing hardware waste and keeping functional devices from becoming e-waste.</string>
+    <string name="about_github">GitHub:</string>
+    <string name="about_github_name">duyanh243-dev</string>
+    <string name="about_github_url">https://github.com/duyanh243-dev</string>
+    <string name="about_donate">Donate:</string>
+    <string name="about_donate_name">PayPal</string>
+    <string name="about_changelog_title">Changelog</string>
+    <string name="dev_mode_on">Developer mode enabled</string>
+    <string name="dev_mode_already">No need, you\'ve enabled developer mode.</string>
+
+    <string name="root_checking">Checking the device...</string>
+    <string name="cancel">Cancel</string>
+    <string name="root_not_found_title">Root not found</string>
+    <string name="root_not_found_message">Still rooted? Please try opening Manager and re-granting permissions, then restart the application.</string>
+    <string name="okay">Okay</string>
+    <string name="toast_cancelled">Cancelled</string>
+    <string name="toast_root_detected">Root detected</string>
+    <string name="toast_input_no_root">Input devices may not function properly without root access.</string>
+
+    <string name="disconnect_title">Disconnect?</string>
+    <string name="dialog_yes">Yes</string>
+    <string name="dialog_no">No</string>
+    <string name="error_connection_lost">Connection lost</string>
+    <string name="error_disconnected_by_pc">Disconnected by the PC</string>
+    <string name="error_input_connect_failed">Could not connect to the mouse server</string>
+    <string name="error_keyboard_connect_failed">Could not connect to the keyboard server</string>
+    <string name="error_touch_connect_failed">Could not connect to the touch server</string>
+    <string name="error_audio_connect_failed">Could not connect to the audio server</string>
+    <string name="error_h264_failed">H.264 decoder failed on this device. Try switching to MJPEG in Settings.</string>
+
+    <string name="device_name">Device name</string>
+    <string name="device_name_hint">Max 40 characters</string>
+    <string name="connection_pin">Connection PIN</string>
+    <string name="pin_not_set">Not set</string>
+    <string name="pin_dialog_title">Enter PIN</string>
+    <string name="pin_dialog_message">Enter the 4–8 digit PIN shown on the PC.</string>
+    <string name="pin_hint">4–8 digits</string>
+    <string name="pin_clear">Clear</string>
+    <string name="pin_invalid">PIN must be 4 to 8 digits</string>
+    <string name="save">Save</string>
+    <string name="waiting_approval">Waiting for PC approval...</string>
+    <string name="deny_auth_required">Please update the app to connect to this PC.</string>
+    <string name="deny_pin">Incorrect PIN. Please try again.</string>
+    <string name="deny_locked">Too many wrong PIN attempts. Try again in 1 minute.</string>
+    <string name="deny_user">Connection denied by the PC.</string>
+    <string name="deny_timeout">Approval timed out. Please try again.</string>
+    <string name="deny_no_ui">PC has no approval prompt. Approve this device on the PC first.</string>
+    <string name="deny_generic">Connection denied</string>
+</resources>

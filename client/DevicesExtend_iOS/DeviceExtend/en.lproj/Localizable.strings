@@ -22,6 +22,10 @@
 "interactive" = "Interactive mode";
 "interactive_touch" = "Touchscreen";
 "interactive_mouse" = "Touchpad mouse (beta)";
+"appearance" = "Appearance";
+"appearance_system" = "System";
+"appearance_light" = "Light";
+"appearance_dark" = "Dark";
 "audio" = "Audio";
 "auto_rotate" = "Auto-rotate sync";
 "auto_res" = "Auto-resolution sync";

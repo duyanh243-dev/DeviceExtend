@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <integer name="remote_display_width">1920</integer>
+    <integer name="remote_display_height">1080</integer>
+    <integer name="input_port">1213</integer>
+    <integer name="keyboard_port">1214</integer>
+    <integer name="h264_port">1215</integer>
+    <integer name="touch_port">1216</integer>
+    <integer name="audio_port">1217</integer>
+    <integer name="control_port">1218</integer>
+    <integer name="discovery_port">1219</integer>
+</resources>

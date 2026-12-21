@@ -30,11 +30,12 @@
 }
 @end
 
-@interface SettingsViewController () {
+@interface SettingsViewController () <UIGestureRecognizerDelegate> {
     BOOL _devScreen;
     BOOL _showDevRow;
     BOOL _decoderOpen;
     BOOL _interactiveOpen;
+    BOOL _appearanceOpen;
     NSArray<NSArray<NSString *> *> *_cachedSections;
     CGFloat _lastLayoutW;
 }
@@ -51,16 +52,44 @@
     return self;
 }
 
+- (UIStatusBarStyle)preferredStatusBarStyle {
+    return [Theme isDark] ? UIStatusBarStyleLightContent : UIStatusBarStyleDefault;
+}
+
 - (BOOL)devModeOn { return [[NSUserDefaults standardUserDefaults] boolForKey:kDevModeKey]; }
 
 - (NSArray<NSString *> *)optionsOfMenu:(NSString *)menu {
     if ([menu isEqualToString:@"decoder"]) return @[ @"decoder_h264", @"decoder_mjpeg" ];
     if ([menu isEqualToString:@"interactive"]) return @[ @"interactive_touch", @"interactive_mouse" ];
+    if ([menu isEqualToString:@"appearance"]) {
+        if ([Theme supportsSystemMode]) return @[ @"appearance_system", @"appearance_light", @"appearance_dark" ];
+        return @[ @"appearance_light", @"appearance_dark" ];
+    }
     return nil;
 }
 
 - (BOOL)isMenuOpen:(NSString *)menu {
-    return [menu isEqualToString:@"decoder"] ? _decoderOpen : _interactiveOpen;
+    if ([menu isEqualToString:@"decoder"]) return _decoderOpen;
+    if ([menu isEqualToString:@"interactive"]) return _interactiveOpen;
+    if ([menu isEqualToString:@"appearance"]) return _appearanceOpen;
+    return NO;
+}
+
+- (void)setMenu:(NSString *)menu open:(BOOL)open {
+    if ([menu isEqualToString:@"decoder"]) _decoderOpen = open;
+    else if ([menu isEqualToString:@"interactive"]) _interactiveOpen = open;
+    else if ([menu isEqualToString:@"appearance"]) _appearanceOpen = open;
+}
+
+- (BOOL)isOptionKey:(NSString *)key {
+    return [key hasPrefix:@"decoder_"] || [key hasPrefix:@"interactive_"] || [key hasPrefix:@"appearance_"];
+}
+
+- (NSString *)parentMenuForOption:(NSString *)opt {
+    if ([opt hasPrefix:@"decoder_"]) return @"decoder";
+    if ([opt hasPrefix:@"interactive_"]) return @"interactive";
+    if ([opt hasPrefix:@"appearance_"]) return @"appearance";
+    return nil;
 }
 
 - (void)rebuildSections {
@@ -69,7 +98,7 @@
         return;
     }
     NSMutableArray *s0 = [NSMutableArray array];
-    for (NSString *k in @[ @"decoder", @"interactive" ]) {
+    for (NSString *k in @[ @"decoder", @"interactive", @"appearance" ]) {
         [s0 addObject:k];
         if ([self isMenuOpen:k]) [s0 addObjectsFromArray:[self optionsOfMenu:k]];
     }
@@ -99,7 +128,12 @@
     if ([opt isEqualToString:@"decoder_h264"]) return [d boolForKey:kUseH264Key];
     if ([opt isEqualToString:@"decoder_mjpeg"]) return ![d boolForKey:kUseH264Key];
     if ([opt isEqualToString:@"interactive_touch"]) return [d boolForKey:kTouchModeKey];
-    return ![d boolForKey:kTouchModeKey];
+    if ([opt isEqualToString:@"interactive_mouse"]) return ![d boolForKey:kTouchModeKey];
+    AppThemeMode mode = [Theme currentMode];
+    if ([opt isEqualToString:@"appearance_system"]) return mode == AppThemeModeSystem;
+    if ([opt isEqualToString:@"appearance_light"]) return mode == AppThemeModeLight;
+    if ([opt isEqualToString:@"appearance_dark"]) return mode == AppThemeModeDark;
+    return NO;
 }
 
 - (void)selectOption:(NSString *)opt {
@@ -108,11 +142,79 @@
     else if ([opt isEqualToString:@"decoder_mjpeg"]) [d setBool:NO forKey:kUseH264Key];
     else if ([opt isEqualToString:@"interactive_touch"]) [d setBool:YES forKey:kTouchModeKey];
     else if ([opt isEqualToString:@"interactive_mouse"]) [d setBool:NO forKey:kTouchModeKey];
+    else if ([opt isEqualToString:@"appearance_system"]) [Theme setMode:AppThemeModeSystem];
+    else if ([opt isEqualToString:@"appearance_light"]) [Theme setMode:AppThemeModeLight];
+    else if ([opt isEqualToString:@"appearance_dark"]) [Theme setMode:AppThemeModeDark];
 }
 
 - (NSString *)currentChoiceOfMenu:(NSString *)menu {
     for (NSString *opt in [self optionsOfMenu:menu]) if ([self optionSelected:opt]) return L(opt);
     return @"";
+}
+
+- (void)applyThemeToCell:(UITableViewCell *)cell key:(NSString *)key {
+    BOOL isMenu = [self optionsOfMenu:key] != nil;
+    BOOL isOption = [self isOptionKey:key];
+    UIColor *rowBg = isOption ? OPTION_BG_COLOR : CARD_COLOR;
+
+    cell.backgroundColor = BG_COLOR;
+    cell.contentView.backgroundColor = BG_COLOR;
+
+    UIView *bg = [cell.contentView viewWithTag:100];
+    bg.backgroundColor = rowBg;
+    [bg viewWithTag:105].backgroundColor = rowBg;
+    [bg viewWithTag:106].backgroundColor = rowBg;
+    [bg viewWithTag:101].backgroundColor = SEPARATOR_COLOR;
+
+    UILabel *title = (UILabel *)[bg viewWithTag:102];
+    title.backgroundColor = [UIColor clearColor];
+    title.textColor = TEXT_COLOR;
+
+    if (isMenu) {
+        UILabel *detail = (UILabel *)[bg viewWithTag:103];
+        detail.backgroundColor = [UIColor clearColor];
+        detail.textColor = TEXT_SUB_COLOR;
+        detail.text = [self currentChoiceOfMenu:key];
+        UIView *chev = [bg viewWithTag:104];
+        [chev setNeedsDisplay];
+    } else if (isOption) {
+        UILabel *chk = (UILabel *)[bg viewWithTag:104];
+        chk.backgroundColor = [UIColor clearColor];
+        chk.textColor = ACCENT_COLOR;
+        chk.text = [self optionSelected:key] ? @"✓" : @"";
+    } else if ([self defaultsKeyForRow:key] != nil) {
+        UISwitch *sw = (UISwitch *)[bg viewWithTag:104];
+        sw.onTintColor = ACCENT_COLOR;
+    } else if ([key isEqualToString:@"dev_settings"] || [key isEqualToString:@"about"]) {
+        UILabel *discl = (UILabel *)[bg viewWithTag:104];
+        discl.backgroundColor = [UIColor clearColor];
+        discl.textColor = TEXT_SUB_COLOR;
+    }
+}
+
+- (void)applyTheme {
+    self.view.backgroundColor = BG_COLOR;
+    self.tableView.backgroundColor = BG_COLOR;
+    for (UITableViewCell *cell in self.tableView.visibleCells) {
+        NSIndexPath *ip = [self.tableView indexPathForCell:cell];
+        if (!ip) continue;
+        NSString *key = [self sections][(NSUInteger)ip.section][(NSUInteger)ip.row];
+        [self applyThemeToCell:cell key:key];
+    }
+    [self setNeedsStatusBarAppearanceUpdate];
+}
+
+- (void)themeChanged {
+    [self applyTheme];
+}
+
+- (void)traitCollectionDidChange:(UITraitCollection *)previousTraitCollection {
+    [super traitCollectionDidChange:previousTraitCollection];
+    [Theme checkSystemThemeChangedWithTraitCollection:self.traitCollection];
+}
+
+- (void)dealloc {
+    [[NSNotificationCenter defaultCenter] removeObserver:self];
 }
 
 - (void)viewDidLoad {
@@ -126,11 +228,40 @@
     self.tableView.contentInset = UIEdgeInsetsMake(6, 0, 20, 0);
     _showDevRow = !_devScreen && [self devModeOn];
     [self rebuildSections];
+    if (!_devScreen) {
+        UITapGestureRecognizer *tapOutside = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(backgroundTapped:)];
+        tapOutside.cancelsTouchesInView = NO;
+        tapOutside.delegate = self;
+        [self.tableView addGestureRecognizer:tapOutside];
+    }
+    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(themeChanged) name:kThemeChangedNotification object:nil];
+}
+
+- (BOOL)isAppearanceRowKey:(NSString *)key {
+    return [key isEqualToString:@"appearance"] || [key hasPrefix:@"appearance_"];
+}
+
+- (BOOL)gestureRecognizer:(UIGestureRecognizer *)gestureRecognizer shouldReceiveTouch:(UITouch *)touch {
+    if (!_appearanceOpen) return NO;
+    CGPoint pt = [touch locationInView:self.tableView];
+    NSIndexPath *ip = [self.tableView indexPathForRowAtPoint:pt];
+    if (ip == nil) return YES; // tapped empty background / header / footer
+    NSString *key = [self sections][(NSUInteger)ip.section][(NSUInteger)ip.row];
+    if ([self isAppearanceRowKey:key]) return NO;
+    // Let didSelectRowAtIndexPath: handle menus/nav rows; close directly for empty space and switch rows
+    return ([self defaultsKeyForRow:key] != nil);
+}
+
+- (void)backgroundTapped:(UITapGestureRecognizer *)gr {
+    if (_appearanceOpen) {
+        [self toggleMenu:@"appearance"];
+    }
 }
 
 - (void)viewWillAppear:(BOOL)animated {
     [super viewWillAppear:animated];
     [self.navigationController setNavigationBarHidden:NO animated:animated];
+    [self applyTheme];
 }
 
 - (void)viewDidAppear:(BOOL)animated {
@@ -153,8 +284,7 @@
 
 - (CGFloat)tableView:(UITableView *)tableView heightForRowAtIndexPath:(NSIndexPath *)indexPath {
     NSString *key = [self sections][(NSUInteger)indexPath.section][(NSUInteger)indexPath.row];
-    BOOL isOption = [key hasPrefix:@"decoder_"] || [key hasPrefix:@"interactive_"];
-    return isOption ? 44 : 48;
+    return [self isOptionKey:key] ? 44 : 48;
 }
 
 - (void)applyGroupingToCell:(UITableViewCell *)cell atIndexPath:(NSIndexPath *)indexPath isOption:(BOOL)isOption {
@@ -206,7 +336,7 @@
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath {
     NSString *key = [self sections][(NSUInteger)indexPath.section][(NSUInteger)indexPath.row];
     BOOL isMenu = [self optionsOfMenu:key] != nil;
-    BOOL isOption = [key hasPrefix:@"decoder_"] || [key hasPrefix:@"interactive_"];
+    BOOL isOption = [self isOptionKey:key];
     UITableViewCell *cell = [tableView dequeueReusableCellWithIdentifier:key];
     if (cell == nil) {
         cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleDefault reuseIdentifier:key];
@@ -214,7 +344,7 @@
         cell.contentView.backgroundColor = BG_COLOR;
         cell.selectionStyle = UITableViewCellSelectionStyleNone;
 
-        UIColor *rowBg = isOption ? [UIColor colorWithWhite:0.08 alpha:1] : CARD_COLOR;
+        UIColor *rowBg = isOption ? OPTION_BG_COLOR : CARD_COLOR;
 
         UIView *bg = [[UIView alloc] init];
         bg.tag = 100;
@@ -236,9 +366,9 @@
 
         UILabel *title = [[UILabel alloc] init];
         title.tag = 102;
-        title.backgroundColor = rowBg;
-        title.opaque = YES;
-        title.textColor = [UIColor whiteColor];
+        title.backgroundColor = [UIColor clearColor];
+        title.opaque = NO;
+        title.textColor = TEXT_COLOR;
         title.font = [UIFont systemFontOfSize:(isOption ? 15 : 17)];
         title.numberOfLines = 2;
         [bg addSubview:title];
@@ -246,8 +376,8 @@
         if (isMenu) {
             UILabel *detail = [[UILabel alloc] init];
             detail.tag = 103;
-            detail.backgroundColor = rowBg;
-            detail.opaque = YES;
+            detail.backgroundColor = [UIColor clearColor];
+            detail.opaque = NO;
             detail.textColor = TEXT_SUB_COLOR;
             detail.font = [UIFont systemFontOfSize:15];
             detail.textAlignment = NSTextAlignmentRight;
@@ -259,8 +389,8 @@
         } else if (isOption) {
             UILabel *chk = [[UILabel alloc] initWithFrame:CGRectMake(0, 0, 22, 22)];
             chk.tag = 104;
-            chk.backgroundColor = rowBg;
-            chk.opaque = YES;
+            chk.backgroundColor = [UIColor clearColor];
+            chk.opaque = NO;
             chk.font = [UIFont boldSystemFontOfSize:16];
             chk.textColor = ACCENT_COLOR;
             chk.textAlignment = NSTextAlignmentRight;
@@ -274,8 +404,8 @@
         } else if ([key isEqualToString:@"dev_settings"] || [key isEqualToString:@"about"]) {
             UILabel *discl = [[UILabel alloc] initWithFrame:CGRectMake(0, 0, 14, 22)];
             discl.tag = 104;
-            discl.backgroundColor = rowBg;
-            discl.opaque = YES;
+            discl.backgroundColor = [UIColor clearColor];
+            discl.opaque = NO;
             discl.text = @"›";
             discl.textColor = TEXT_SUB_COLOR;
             discl.font = [UIFont systemFontOfSize:22];
@@ -283,6 +413,7 @@
             [bg addSubview:discl];
         }
 
+        // Add separator last so opaque title/detail labels never occlude it on 1x screens
         UIView *sep = [[UIView alloc] init];
         sep.tag = 101;
         sep.backgroundColor = SEPARATOR_COLOR;
@@ -305,14 +436,15 @@
         sw.accessibilityIdentifier = key;
         sw.on = [[NSUserDefaults standardUserDefaults] boolForKey:defaultsKey];
     }
+    [self applyThemeToCell:cell key:key];
     [self applyGroupingToCell:cell atIndexPath:indexPath isOption:isOption];
     return cell;
 }
 
 - (void)tableView:(UITableView *)tableView willDisplayCell:(UITableViewCell *)cell forRowAtIndexPath:(NSIndexPath *)indexPath {
     NSString *key = [self sections][(NSUInteger)indexPath.section][(NSUInteger)indexPath.row];
-    BOOL isOption = [key hasPrefix:@"decoder_"] || [key hasPrefix:@"interactive_"];
-    [self applyGroupingToCell:cell atIndexPath:indexPath isOption:isOption];
+    [self applyThemeToCell:cell key:key];
+    [self applyGroupingToCell:cell atIndexPath:indexPath isOption:[self isOptionKey:key]];
 }
 
 - (void)viewDidLayoutSubviews {
@@ -324,8 +456,7 @@
         NSIndexPath *ip = [self.tableView indexPathForCell:cell];
         if (!ip) continue;
         NSString *key = [self sections][(NSUInteger)ip.section][(NSUInteger)ip.row];
-        BOOL isOption = [key hasPrefix:@"decoder_"] || [key hasPrefix:@"interactive_"];
-        [self applyGroupingToCell:cell atIndexPath:ip isOption:isOption];
+        [self applyGroupingToCell:cell atIndexPath:ip isOption:[self isOptionKey:key]];
     }
 }
 
@@ -333,6 +464,7 @@
     NSString *row = sender.accessibilityIdentifier;
     NSString *defaultsKey = [self defaultsKeyForRow:row];
     if (defaultsKey) [[NSUserDefaults standardUserDefaults] setBool:sender.isOn forKey:defaultsKey];
+    if (_appearanceOpen) [self toggleMenu:@"appearance"];
     if (_devScreen && [row isEqualToString:@"dev_mode_switch"] && !sender.isOn) {
         [self.navigationController popViewControllerAnimated:YES];
     }
@@ -344,7 +476,7 @@
     NSMutableArray *paths = [NSMutableArray array];
     for (NSUInteger k = 0; k < opts.count; k++) [paths addObject:[NSIndexPath indexPathForRow:(NSInteger)(parent + 1 + k) inSection:0]];
     BOOL opening = ![self isMenuOpen:menu];
-    if ([menu isEqualToString:@"decoder"]) _decoderOpen = opening; else _interactiveOpen = opening;
+    [self setMenu:menu open:opening];
     [self rebuildSections];
     [self.tableView beginUpdates];
     if (opening) [self.tableView insertRowsAtIndexPaths:paths withRowAnimation:UITableViewRowAnimationFade];
@@ -354,8 +486,7 @@
         NSIndexPath *ip = [self.tableView indexPathForCell:c];
         if (ip && ip.section == 0) {
             NSString *k = [self sections][0][(NSUInteger)ip.row];
-            BOOL isOpt = [k hasPrefix:@"decoder_"] || [k hasPrefix:@"interactive_"];
-            [self applyGroupingToCell:c atIndexPath:ip isOption:isOpt];
+            [self applyGroupingToCell:c atIndexPath:ip isOption:[self isOptionKey:k]];
         }
     }
     UITableViewCell *cell = [self.tableView cellForRowAtIndexPath:[NSIndexPath indexPathForRow:(NSInteger)parent inSection:0]];
@@ -371,10 +502,13 @@
     [tableView deselectRowAtIndexPath:indexPath animated:YES];
     NSString *key = [self sections][(NSUInteger)indexPath.section][(NSUInteger)indexPath.row];
     if ([self optionsOfMenu:key] != nil) {
+        if (_appearanceOpen && ![key isEqualToString:@"appearance"]) {
+            [self toggleMenu:@"appearance"];
+        }
         [self toggleMenu:key];
-    } else if ([key hasPrefix:@"decoder_"] || [key hasPrefix:@"interactive_"]) {
+    } else if ([self isOptionKey:key]) {
+        NSString *parentMenu = [self parentMenuForOption:key];
         [self selectOption:key];
-        NSString *parentMenu = [key hasPrefix:@"decoder_"] ? @"decoder" : @"interactive";
         for (NSString *opt in [self optionsOfMenu:parentMenu]) {
             NSUInteger r = [[self sections][0] indexOfObject:opt];
             if (r != NSNotFound) {
@@ -383,11 +517,29 @@
                 ((UILabel *)[bg viewWithTag:104]).text = [self optionSelected:opt] ? @"✓" : @"";
             }
         }
+        if ([parentMenu isEqualToString:@"appearance"]) {
+            // Keep Appearance menu expanded after selection; user closes it by tapping outside or tapping Appearance again
+            NSUInteger parentRow = [[self sections][0] indexOfObject:parentMenu];
+            if (parentRow != NSNotFound) {
+                NSIndexPath *pIP = [NSIndexPath indexPathForRow:(NSInteger)parentRow inSection:0];
+                UITableViewCell *c = [self.tableView cellForRowAtIndexPath:pIP];
+                if (c != nil) {
+                    [self applyThemeToCell:c key:parentMenu];
+                    [self applyGroupingToCell:c atIndexPath:pIP isOption:NO];
+                }
+            }
+            return;
+        }
         [self toggleMenu:parentMenu];
+        if (_appearanceOpen) [self toggleMenu:@"appearance"];
     } else if ([key isEqualToString:@"dev_settings"]) {
+        if (_appearanceOpen) [self toggleMenu:@"appearance"];
         [self.navigationController pushViewController:[[SettingsViewController alloc] initDeveloperSettings] animated:YES];
     } else if ([key isEqualToString:@"about"]) {
+        if (_appearanceOpen) [self toggleMenu:@"appearance"];
         [self.navigationController pushViewController:[[AboutViewController alloc] init] animated:YES];
+    } else if (_appearanceOpen) {
+        [self toggleMenu:@"appearance"];
     }
 }
 
