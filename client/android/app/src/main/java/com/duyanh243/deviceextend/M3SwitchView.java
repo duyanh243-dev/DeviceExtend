@@ -8,7 +8,7 @@ import android.graphics.Paint;
 import android.graphics.RectF;
 import android.util.AttributeSet;
 import android.view.View;
-import android.view.animation.AccelerateDecelerateInterpolator;
+import android.view.animation.DecelerateInterpolator;
 import android.widget.Checkable;
 
 public class M3SwitchView extends View implements Checkable {
@@ -118,8 +118,8 @@ public class M3SwitchView extends View implements Checkable {
             return;
         }
         animator = ValueAnimator.ofFloat(progress, target);
-        animator.setDuration(180);
-        animator.setInterpolator(new AccelerateDecelerateInterpolator());
+        animator.setDuration(140);
+        animator.setInterpolator(new DecelerateInterpolator());
         animator.addUpdateListener(a -> {
             progress = (Float) a.getAnimatedValue();
             invalidate();

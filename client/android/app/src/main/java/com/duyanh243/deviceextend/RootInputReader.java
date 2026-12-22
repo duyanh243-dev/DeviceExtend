@@ -115,7 +115,10 @@ final class RootInputReader {
             }
         } catch (IOException ignored) {
         }
-        return android.os.Process.is64Bit() ? 24 : 16;
+        if (android.os.Build.VERSION.SDK_INT >= 23) {
+            return android.os.Process.is64Bit() ? 24 : 16;
+        }
+        return 16;
     }
 
     private void handleRecord(byte[] b, int pos, int size) {

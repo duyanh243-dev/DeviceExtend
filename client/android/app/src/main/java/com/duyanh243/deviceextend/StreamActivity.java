@@ -527,7 +527,7 @@ public class StreamActivity extends Activity {
             rootReader.start();
         }
 
-        if (Build.VERSION.SDK_INT >= 26) {
+        if (Build.VERSION.SDK_INT >= 30) {
             stage.requestUnbufferedDispatch(InputDevice.SOURCE_MOUSE);
             stage.requestUnbufferedDispatch(InputDevice.SOURCE_TOUCHSCREEN);
         }
@@ -656,7 +656,7 @@ public class StreamActivity extends Activity {
             return handleMouse(e);
         }
         if ((src & InputDevice.SOURCE_TOUCHSCREEN) == InputDevice.SOURCE_TOUCHSCREEN) {
-            if (Build.VERSION.SDK_INT < 26 && e.getActionMasked() == MotionEvent.ACTION_DOWN) {
+            if (Build.VERSION.SDK_INT < 30 && e.getActionMasked() == MotionEvent.ACTION_DOWN) {
                 v.requestUnbufferedDispatch(e);
             }
             return touchMode ? sendTouchFrame(e) : touchpadGesture(e);

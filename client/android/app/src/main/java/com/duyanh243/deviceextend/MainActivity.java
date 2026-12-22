@@ -5,6 +5,7 @@ import android.app.AlertDialog;
 import android.content.BroadcastReceiver;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.res.Configuration;
 import android.graphics.Typeface;
 import android.os.Bundle;
 import android.text.InputFilter;
@@ -32,11 +33,26 @@ public class MainActivity extends Activity {
     private static final String KEY_IP = "last_ip";
     private static final int CONTROL_TIMEOUT_MS = 15000;
 
+    private static final int COMPACT_LAND_MAX_HEIGHT_DP = 580;
+    private static final int COMPACT_LAND_MIN_WIDTH_DP = 480;
+
     private ThemeManager.Palette palette;
     private BroadcastReceiver powerSaveWatcher;
+    private View mainRoot;
+    private View portraitHost;
+    private View compactHost;
+    private LinearLayout portraitContent;
+    private LinearLayout leftSlot;
+    private LinearLayout rightSlot;
+    private LinearLayout leftPane;
+    private LinearLayout rightPane;
+    private ImageView homeLogo;
+    private TextView mainTitle;
+    private Button connectButton;
     private EditText ipInput;
     private LinearLayout serverList;
     private TextView searchingText;
+    private Boolean compactLandscape;
     private Discovery discovery;
     private AlertDialog connectingDialog;
     private AlertDialog pinDialog;
@@ -55,13 +71,29 @@ public class MainActivity extends Activity {
         powerSaveWatcher = ThemeManager.registerPowerSaveWatcher(this, palette.isDark);
 
         prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
+        mainRoot = findViewById(R.id.main_root);
+        portraitHost = findViewById(R.id.main_portrait_host);
+        compactHost = findViewById(R.id.main_compact_host);
+        portraitContent = findViewById(R.id.main_portrait_content);
+        leftSlot = findViewById(R.id.main_left_slot);
+        rightSlot = findViewById(R.id.main_right_slot);
+        leftPane = findViewById(R.id.main_left_pane);
+        rightPane = findViewById(R.id.main_right_pane);
+        homeLogo = findViewById(R.id.home_logo);
+        mainTitle = findViewById(R.id.main_title);
         ipInput = findViewById(R.id.ip_input);
         serverList = findViewById(R.id.server_list);
         searchingText = findViewById(R.id.searching_text);
-        Button connectButton = findViewById(R.id.connect_button);
+        connectButton = findViewById(R.id.connect_button);
         ImageButton settingsButton = findViewById(R.id.settings_button);
 
         applyPalette(connectButton, settingsButton);
+        updateResponsiveLayout(mainRoot.getWidth(), mainRoot.getHeight());
+        mainRoot.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            if (r - l != or - ol || b - t != ob - ot) {
+                mainRoot.post(() -> updateResponsiveLayout(mainRoot.getWidth(), mainRoot.getHeight()));
+            }
+        });
 
         ipInput.setText(prefs.getString(KEY_IP, ""));
         connectButton.setOnClickListener(v -> connectFromField());
@@ -75,7 +107,123 @@ public class MainActivity extends Activity {
             return false;
         });
 
-        discovery = new Discovery(this::showServers);
+        discovery = new Discovery(this, this::showServers);
+        discovery.setLastIp(prefs.getString(KEY_IP, ""));
+    }
+
+    @Override
+    public void onConfigurationChanged(Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        updateResponsiveLayout(mainRoot.getWidth(), mainRoot.getHeight());
+    }
+
+    private void updateResponsiveLayout(int widthPx, int heightPx) {
+        if (mainRoot == null) return;
+        float d = getResources().getDisplayMetrics().density;
+        if (widthPx <= 0 || heightPx <= 0) {
+            DisplayMetrics dm = getResources().getDisplayMetrics();
+            widthPx = dm.widthPixels;
+            heightPx = dm.heightPixels;
+        }
+        float widthDp = widthPx / d;
+        float heightDp = heightPx / d;
+        boolean compact = widthPx > heightPx
+                && heightDp < COMPACT_LAND_MAX_HEIGHT_DP
+                && widthDp >= COMPACT_LAND_MIN_WIDTH_DP;
+        if (compactLandscape != null && compactLandscape == compact) return;
+        compactLandscape = compact;
+
+        detachFromParent(leftPane);
+        detachFromParent(rightPane);
+
+        if (compact) {
+            portraitHost.setVisibility(View.GONE);
+            compactHost.setVisibility(View.VISIBLE);
+            leftSlot.addView(leftPane, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            rightSlot.addView(rightPane, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+            int logoPx = Math.round((heightDp < 380 ? 68f : 80f) * d);
+            LinearLayout.LayoutParams logoLp = (LinearLayout.LayoutParams) homeLogo.getLayoutParams();
+            logoLp.width = logoPx;
+            logoLp.height = logoPx;
+            logoLp.bottomMargin = Math.round(10f * d);
+            homeLogo.setLayoutParams(logoLp);
+
+            mainTitle.setTextSize(21f);
+            LinearLayout.LayoutParams titleLp = (LinearLayout.LayoutParams) mainTitle.getLayoutParams();
+            titleLp.bottomMargin = Math.round(16f * d);
+            mainTitle.setLayoutParams(titleLp);
+
+            LinearLayout.LayoutParams ipLp = (LinearLayout.LayoutParams) ipInput.getLayoutParams();
+            ipLp.width = ViewGroup.LayoutParams.MATCH_PARENT;
+            ipLp.height = Math.round(48f * d);
+            ipInput.setLayoutParams(ipLp);
+
+            LinearLayout.LayoutParams btnLp = (LinearLayout.LayoutParams) connectButton.getLayoutParams();
+            btnLp.width = ViewGroup.LayoutParams.MATCH_PARENT;
+            btnLp.height = Math.round(46f * d);
+            btnLp.topMargin = Math.round(12f * d);
+            connectButton.setLayoutParams(btnLp);
+
+            LinearLayout.LayoutParams searchLp = (LinearLayout.LayoutParams) searchingText.getLayoutParams();
+            searchLp.width = ViewGroup.LayoutParams.MATCH_PARENT;
+            searchLp.topMargin = 0;
+            searchingText.setLayoutParams(searchLp);
+
+            LinearLayout.LayoutParams listLp = (LinearLayout.LayoutParams) serverList.getLayoutParams();
+            listLp.width = ViewGroup.LayoutParams.MATCH_PARENT;
+            listLp.topMargin = 0;
+            serverList.setLayoutParams(listLp);
+        } else {
+            compactHost.setVisibility(View.GONE);
+            portraitHost.setVisibility(View.VISIBLE);
+            portraitContent.addView(leftPane, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            portraitContent.addView(rightPane, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+            int logoPx = Math.round(96f * d);
+            LinearLayout.LayoutParams logoLp = (LinearLayout.LayoutParams) homeLogo.getLayoutParams();
+            logoLp.width = logoPx;
+            logoLp.height = logoPx;
+            logoLp.bottomMargin = Math.round(16f * d);
+            homeLogo.setLayoutParams(logoLp);
+
+            mainTitle.setTextSize(24f);
+            LinearLayout.LayoutParams titleLp = (LinearLayout.LayoutParams) mainTitle.getLayoutParams();
+            titleLp.bottomMargin = Math.round(28f * d);
+            mainTitle.setLayoutParams(titleLp);
+
+            int fixedW = Math.round(320f * d);
+            LinearLayout.LayoutParams ipLp = (LinearLayout.LayoutParams) ipInput.getLayoutParams();
+            ipLp.width = fixedW;
+            ipLp.height = Math.round(56f * d);
+            ipInput.setLayoutParams(ipLp);
+
+            LinearLayout.LayoutParams btnLp = (LinearLayout.LayoutParams) connectButton.getLayoutParams();
+            btnLp.width = fixedW;
+            btnLp.height = Math.round(50f * d);
+            btnLp.topMargin = Math.round(16f * d);
+            connectButton.setLayoutParams(btnLp);
+
+            LinearLayout.LayoutParams searchLp = (LinearLayout.LayoutParams) searchingText.getLayoutParams();
+            searchLp.width = fixedW;
+            searchLp.topMargin = Math.round(28f * d);
+            searchingText.setLayoutParams(searchLp);
+
+            LinearLayout.LayoutParams listLp = (LinearLayout.LayoutParams) serverList.getLayoutParams();
+            listLp.width = fixedW;
+            listLp.topMargin = Math.round(24f * d);
+            serverList.setLayoutParams(listLp);
+        }
+    }
+
+    private static void detachFromParent(View v) {
+        if (v != null && v.getParent() instanceof ViewGroup) {
+            ((ViewGroup) v.getParent()).removeView(v);
+        }
     }
 
     private void applyPalette(Button connectButton, ImageButton settingsButton) {
@@ -103,6 +251,7 @@ public class MainActivity extends Activity {
         }
         MousePointer.restoreDefault(this, findViewById(android.R.id.content));
         showServers(null);
+        discovery.setLastIp(prefs.getString(KEY_IP, ""));
         discovery.start();
     }
 
@@ -185,6 +334,7 @@ public class MainActivity extends Activity {
 
     private void startConnect(final String host) {
         prefs.edit().putString(KEY_IP, host).apply();
+        discovery.setLastIp(host);
 
         final boolean h264 = AppSettings.isH264(this);
         final boolean autoRes = AppSettings.isAutoRes(this);

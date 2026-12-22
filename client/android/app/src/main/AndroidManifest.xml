@@ -3,6 +3,8 @@
     package="com.duyanh243.deviceextend">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
     <uses-feature
         android:name="android.software.leanback"
         android:required="false" />

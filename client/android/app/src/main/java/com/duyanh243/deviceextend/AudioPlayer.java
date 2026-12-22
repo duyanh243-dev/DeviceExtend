@@ -112,7 +112,7 @@ final class AudioPlayer {
                 carry = total - usable;
                 if (carry > 0) System.arraycopy(buf, usable, buf, 0, carry);
             }
-        } catch (IOException e) {
+        } catch (IOException | RuntimeException e) {
             if (running && !streaming && fail != null) fail.onFailed();
         } finally {
             running = false;
@@ -154,22 +154,25 @@ final class AudioPlayer {
     private static AudioTrack createTrack(int sampleRate, int channels, int wantedBytes) {
         int mask = channels == 1 ? AudioFormat.CHANNEL_OUT_MONO : AudioFormat.CHANNEL_OUT_STEREO;
         int min = AudioTrack.getMinBufferSize(sampleRate, mask, AudioFormat.ENCODING_PCM_16BIT);
-        int size = Math.max(min, wantedBytes);
+        int size = Math.max(min > 0 ? min : 0, wantedBytes);
         if (Build.VERSION.SDK_INT >= 26) {
-            return new AudioTrack.Builder()
-                    .setAudioAttributes(new AudioAttributes.Builder()
-                            .setUsage(AudioAttributes.USAGE_MEDIA)
-                            .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
-                            .build())
-                    .setAudioFormat(new AudioFormat.Builder()
-                            .setSampleRate(sampleRate)
-                            .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                            .setChannelMask(mask)
-                            .build())
-                    .setBufferSizeInBytes(size)
-                    .setTransferMode(AudioTrack.MODE_STREAM)
-                    .setPerformanceMode(AudioTrack.PERFORMANCE_MODE_LOW_LATENCY)
-                    .build();
+            try {
+                return new AudioTrack.Builder()
+                        .setAudioAttributes(new AudioAttributes.Builder()
+                                .setUsage(AudioAttributes.USAGE_MEDIA)
+                                .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                                .build())
+                        .setAudioFormat(new AudioFormat.Builder()
+                                .setSampleRate(sampleRate)
+                                .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                                .setChannelMask(mask)
+                                .build())
+                        .setBufferSizeInBytes(size)
+                        .setTransferMode(AudioTrack.MODE_STREAM)
+                        .setPerformanceMode(AudioTrack.PERFORMANCE_MODE_LOW_LATENCY)
+                        .build();
+            } catch (RuntimeException ignored) {
+            }
         }
         return new AudioTrack(AudioManager.STREAM_MUSIC, sampleRate, mask,
                 AudioFormat.ENCODING_PCM_16BIT, size, AudioTrack.MODE_STREAM);
