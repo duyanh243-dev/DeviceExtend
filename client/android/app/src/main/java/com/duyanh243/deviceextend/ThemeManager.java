@@ -189,7 +189,8 @@ final class ThemeManager {
         if (w != null) {
             w.setBackgroundDrawable(new ColorDrawable(p.background));
             w.setStatusBarColor(p.background);
-            w.setNavigationBarColor(p.background);
+            int navColor = (Build.VERSION.SDK_INT >= 26 || p.isDark) ? p.background : 0xFF111318;
+            w.setNavigationBarColor(navColor);
             View decor = w.getDecorView();
             if (decor != null) {
                 int flags = decor.getSystemUiVisibility();

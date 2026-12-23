@@ -53,6 +53,7 @@ public class MainActivity extends Activity {
     private LinearLayout serverList;
     private TextView searchingText;
     private Boolean compactLandscape;
+    private RotationFadeController rotationFade;
     private Discovery discovery;
     private AlertDialog connectingDialog;
     private AlertDialog pinDialog;
@@ -109,11 +110,13 @@ public class MainActivity extends Activity {
 
         discovery = new Discovery(this, this::showServers);
         discovery.setLastIp(prefs.getString(KEY_IP, ""));
+        rotationFade = new RotationFadeController(this, RotationFadeController.Mode.SYSTEM_FOLLOW);
     }
 
     @Override
     public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
+        if (rotationFade != null) rotationFade.onConfigurationChanged(newConfig);
         updateResponsiveLayout(mainRoot.getWidth(), mainRoot.getHeight());
     }
 
@@ -196,7 +199,8 @@ public class MainActivity extends Activity {
             titleLp.bottomMargin = Math.round(28f * d);
             mainTitle.setLayoutParams(titleLp);
 
-            int fixedW = Math.round(320f * d);
+            int maxAvail = Math.max(Math.round(240f * d), widthPx - Math.round(48f * d));
+            int fixedW = Math.min(Math.round(320f * d), maxAvail);
             LinearLayout.LayoutParams ipLp = (LinearLayout.LayoutParams) ipInput.getLayoutParams();
             ipLp.width = fixedW;
             ipLp.height = Math.round(56f * d);
@@ -250,6 +254,7 @@ public class MainActivity extends Activity {
             return;
         }
         MousePointer.restoreDefault(this, findViewById(android.R.id.content));
+        if (rotationFade != null) rotationFade.onResume();
         showServers(null);
         discovery.setLastIp(prefs.getString(KEY_IP, ""));
         discovery.start();
@@ -257,12 +262,14 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onPause() {
+        if (rotationFade != null) rotationFade.onPause();
         discovery.stop();
         super.onPause();
     }
 
     @Override
     protected void onDestroy() {
+        if (rotationFade != null) rotationFade.onDestroy();
         discovery.stop();
         attempt++;
         ConnectionUtil.closeAsync(pendingControl);

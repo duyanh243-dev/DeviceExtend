@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.BroadcastReceiver;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
@@ -22,6 +23,7 @@ public class AboutActivity extends Activity {
     private View normal;
     private TextView changelog;
     private int taps;
+    private RotationFadeController rotationFade;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -47,6 +49,7 @@ public class AboutActivity extends Activity {
 
         taps = AppSettings.isDevMode(this) ? TAPS_FOR_DEV_MODE : 0;
         refreshMode();
+        rotationFade = new RotationFadeController(this, RotationFadeController.Mode.SYSTEM_FOLLOW);
     }
 
     private void applyPalette() {
@@ -100,10 +103,24 @@ public class AboutActivity extends Activity {
             return;
         }
         refreshMode();
+        if (rotationFade != null) rotationFade.onResume();
+    }
+
+    @Override
+    protected void onPause() {
+        if (rotationFade != null) rotationFade.onPause();
+        super.onPause();
+    }
+
+    @Override
+    public void onConfigurationChanged(Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        if (rotationFade != null) rotationFade.onConfigurationChanged(newConfig);
     }
 
     @Override
     protected void onDestroy() {
+        if (rotationFade != null) rotationFade.onDestroy();
         ThemeManager.unregisterPowerSaveWatcher(this, powerSaveWatcher);
         super.onDestroy();
     }

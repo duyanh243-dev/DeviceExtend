@@ -39,7 +39,8 @@ public class SplashActivity extends Activity {
         if (w != null) {
             w.setBackgroundDrawable(new ColorDrawable(bgColor));
             w.setStatusBarColor(bgColor);
-            w.setNavigationBarColor(bgColor);
+            int navColor = (Build.VERSION.SDK_INT >= 26 || dark) ? bgColor : 0xFF111318;
+            w.setNavigationBarColor(navColor);
             View decor = w.getDecorView();
             if (decor != null) {
                 int flags = decor.getSystemUiVisibility();

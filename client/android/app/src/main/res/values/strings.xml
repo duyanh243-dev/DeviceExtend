@@ -24,7 +24,8 @@
     <string name="audio">Audio</string>
     <string name="auto_res">Auto-resolution sync</string>
     <string name="auto_rotate">Auto-rotate sync (Beta)</string>
-    <string name="hide_mouse_icon">Hide mouse icon</string>
+    <string name="hide_mouse_icon">Hide the Android cursor</string>
+    <string name="hide_mouse_requires_api24">This feature requires Android 7 or later.</string>
     <string name="use_root_keyboard">Use regular keyboard keys for ROOT access.</string>
     <string name="diverse_mouse_movements">Diverse mouse movements</string>
     <string name="uses_root">Uses ROOT</string>

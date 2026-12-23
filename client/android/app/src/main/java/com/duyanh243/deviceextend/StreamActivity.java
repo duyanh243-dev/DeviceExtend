@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
+import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
@@ -87,6 +88,7 @@ public class StreamActivity extends Activity {
     private boolean resOk = false;
     private final AtomicBoolean exiting = new AtomicBoolean(false);
     private BatteryReporter batteryReporter;
+    private RotationFadeController rotationFade;
 
     // ---- Input state ----
 
@@ -260,6 +262,12 @@ public class StreamActivity extends Activity {
             scheduleSyncOrientation();
         });
         setContentView(stage);
+        boolean allowAllOrientations = AppSettings.isAutoRotate(this) && AppSettings.isAutoRes(this);
+        rotationFade = new RotationFadeController(
+                this,
+                allowAllOrientations
+                        ? RotationFadeController.Mode.FULL_ALL
+                        : RotationFadeController.Mode.LANDSCAPE_ONLY);
         setupInput();
         startControlServices();
 
@@ -1111,13 +1119,22 @@ public class StreamActivity extends Activity {
     }
 
     @Override
+    public void onConfigurationChanged(Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        if (rotationFade != null) rotationFade.onConfigurationChanged(newConfig);
+        scheduleSyncOrientation();
+    }
+
+    @Override
     protected void onResume() {
         super.onResume();
+        if (rotationFade != null) rotationFade.onResume();
         if (h264 && videoPaused && running) sendVideoCommand('R');
     }
 
     @Override
     protected void onPause() {
+        if (rotationFade != null) rotationFade.onPause();
         if (surfaceView != null) MousePointer.restoreDefault(this, stage);
         if (keyboard != null) keyboard.releaseAll();
         resetGesture();
@@ -1127,6 +1144,7 @@ public class StreamActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (rotationFade != null) rotationFade.onDestroy();
         running = false;
         notifyResResult(false);
         if (batteryReporter != null) batteryReporter.stop();

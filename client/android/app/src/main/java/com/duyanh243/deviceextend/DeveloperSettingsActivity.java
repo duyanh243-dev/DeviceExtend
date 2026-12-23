@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.BroadcastReceiver;
 import android.content.res.ColorStateList;
+import android.content.res.Configuration;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -17,6 +18,7 @@ public class DeveloperSettingsActivity extends Activity {
     private M3SwitchView dev;
     private RootChecker rootChecker;
     private AlertDialog rootDialog;
+    private RotationFadeController rotationFade;
     private final Runnable finishAfterToggle = () -> {
         if (!isFinishing()) finish();
     };
@@ -110,6 +112,7 @@ public class DeveloperSettingsActivity extends Activity {
                 AppSettings.setRootKeyboard(this, true);
             });
         });
+        rotationFade = new RotationFadeController(this, RotationFadeController.Mode.SYSTEM_FOLLOW);
     }
 
     private void ensureRoot(final RootGrantCallback onGranted) {
@@ -183,11 +186,26 @@ public class DeveloperSettingsActivity extends Activity {
         super.onResume();
         if (ThemeManager.isDarkMode(this) != palette.isDark) {
             recreate();
+            return;
         }
+        if (rotationFade != null) rotationFade.onResume();
+    }
+
+    @Override
+    protected void onPause() {
+        if (rotationFade != null) rotationFade.onPause();
+        super.onPause();
+    }
+
+    @Override
+    public void onConfigurationChanged(Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        if (rotationFade != null) rotationFade.onConfigurationChanged(newConfig);
     }
 
     @Override
     protected void onDestroy() {
+        if (rotationFade != null) rotationFade.onDestroy();
         if (dev != null) dev.removeCallbacks(finishAfterToggle);
         if (rootChecker != null) rootChecker.cancel();
         closeRootDialog();
