@@ -2,42 +2,28 @@ package com.duyanh243.deviceextend;
 
 import android.app.Activity;
 import android.content.Intent;
-import android.content.res.Configuration;
-import android.graphics.drawable.ColorDrawable;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.Handler;
-import android.os.Looper;
 import android.view.View;
 import android.view.Window;
 import android.widget.ImageView;
 
+/**
+ * Stage 1 instant static splash launcher: displays centered "DeviceExtend" text
+ * via SplashTheme windowBackground (follows system dark mode on Android 10+,
+ * light by default on Android 9 and below), then immediately hands off without
+ * transition flicker to MainActivity for Stage 2's 2.0s logo animation.
+ */
 public class SplashActivity extends Activity {
-    private static final long SPLASH_DELAY_MS = 700;
-
-    private final Handler handler = new Handler(Looper.getMainLooper());
-    private final Runnable launchMain = () -> {
-        if (isFinishing()) return;
-        startActivity(new Intent(SplashActivity.this, MainActivity.class));
-        overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
-        finish();
-    };
-
     @Override
     @SuppressWarnings("deprecation")
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        boolean dark = false;
-        if (Build.VERSION.SDK_INT >= 29) {
-            int uiMode = getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
-            dark = uiMode == Configuration.UI_MODE_NIGHT_YES;
-        }
-
+        boolean dark = SplashAnimator.isSystemSplashDark(this);
         int bgColor = dark ? 0xFF111318 : 0xFFF3F5FA;
         Window w = getWindow();
         if (w != null) {
-            w.setBackgroundDrawable(new ColorDrawable(bgColor));
             w.setStatusBarColor(bgColor);
             int navColor = (Build.VERSION.SDK_INT >= 26 || dark) ? bgColor : 0xFF111318;
             w.setNavigationBarColor(navColor);
@@ -58,15 +44,13 @@ public class SplashActivity extends Activity {
 
         setContentView(R.layout.activity_splash);
         findViewById(R.id.splash_root).setBackgroundColor(bgColor);
-        ImageView logo = findViewById(R.id.splash_logo);
-        logo.setImageResource(dark ? R.drawable.home_logo_dark : R.drawable.home_logo_light);
+        ImageView wordmark = findViewById(R.id.splash_wordmark);
+        wordmark.setImageResource(dark ? R.drawable.splash_wordmark_dark : R.drawable.splash_wordmark_light);
 
-        handler.postDelayed(launchMain, SPLASH_DELAY_MS);
-    }
-
-    @Override
-    protected void onDestroy() {
-        handler.removeCallbacks(launchMain);
-        super.onDestroy();
+        Intent intent = new Intent(this, MainActivity.class);
+        intent.putExtra(MainActivity.EXTRA_PLAY_SPLASH, true);
+        startActivity(intent);
+        overridePendingTransition(0, 0);
+        finish();
     }
 }

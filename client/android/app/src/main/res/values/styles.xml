@@ -25,9 +25,10 @@
     </style>
 
     <style name="SplashTheme" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:windowBackground">@color/m3_splash_bg</item>
+        <item name="android:colorBackground">@color/m3_splash_bg</item>
+        <item name="android:windowBackground">@drawable/splash_static_bg</item>
         <item name="android:statusBarColor">@color/m3_splash_bg</item>
-        <item name="android:navigationBarColor">@color/m3_splash_bg</item>
+        <item name="android:navigationBarColor">#111318</item>
     </style>
 
     <style name="M3PopupMenu" parent="android:Widget.Material.PopupMenu">

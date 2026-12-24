@@ -6,12 +6,12 @@
     android:background="@color/m3_splash_bg">
 
     <ImageView
-        android:id="@+id/splash_logo"
-        android:layout_width="120dp"
-        android:layout_height="120dp"
+        android:id="@+id/splash_wordmark"
+        android:layout_width="280dp"
+        android:layout_height="56dp"
         android:layout_gravity="center"
-        android:importantForAccessibility="no"
+        android:contentDescription="@string/app_name"
         android:scaleType="fitCenter"
-        android:src="@drawable/home_logo_light" />
+        android:src="@drawable/splash_wordmark_light" />
 
 </FrameLayout>

@@ -23,6 +23,10 @@ final class H264Decoder {
         void onFatalError();
     }
 
+    interface FrameListener {
+        void onFrameRendered(int width, int height);
+    }
+
     private static final String MIME = "video/avc";
     private static final int INPUT_TIMEOUT_US = 8000;
     private static final int OUTPUT_TIMEOUT_US = 10000;
@@ -38,11 +42,14 @@ final class H264Decoder {
     private final Object lock = new Object();
     private final SizeListener sizeListener;
     private final ErrorListener errorListener;
+    private final FrameListener frameListener;
     private Surface surface;
     private MediaCodec codec;
     private Thread outThread;
     private volatile boolean outRunning;
     private volatile boolean codecFailed;
+    private volatile int outW, outH;
+    private volatile boolean notifyNextFrame = false;
     private byte[] sps;
     private byte[] pps;
     private byte[] lastKeyAu;
@@ -61,12 +68,17 @@ final class H264Decoder {
     private boolean fatalNotified = false;
 
     H264Decoder(SizeListener listener) {
-        this(listener, null);
+        this(listener, null, null);
     }
 
     H264Decoder(SizeListener listener, ErrorListener errorListener) {
+        this(listener, errorListener, null);
+    }
+
+    H264Decoder(SizeListener listener, ErrorListener errorListener, FrameListener frameListener) {
         this.sizeListener = listener;
         this.errorListener = errorListener;
+        this.frameListener = frameListener;
     }
 
     // ---- Resolution helper for auto-resolution sync ----
@@ -317,6 +329,9 @@ final class H264Decoder {
         submittedSinceStart = 0;
         renderedSinceStart = 0;
         startedAtMs = SystemClock.uptimeMillis();
+        outW = w;
+        outH = h;
+        notifyNextFrame = (frameListener != null);
         outRunning = true;
         final MediaCodec mine = opened;
         outThread = new Thread(() -> drain(mine), "h264-out");
@@ -535,6 +550,10 @@ final class H264Decoder {
                 c.releaseOutputBuffer(idx, true);
                 renderedSinceStart++;
                 renderedCount++;
+                if (notifyNextFrame && frameListener != null && outW > 0 && outH > 0) {
+                    notifyNextFrame = false;
+                    frameListener.onFrameRendered(outW, outH);
+                }
                 if (next == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) reportSize(c.getOutputFormat());
             }
         } catch (RuntimeException e) {
@@ -545,7 +564,6 @@ final class H264Decoder {
     }
 
     private void reportSize(MediaFormat f) {
-        if (sizeListener == null) return;
         try {
             int w = f.getInteger(MediaFormat.KEY_WIDTH);
             int h = f.getInteger(MediaFormat.KEY_HEIGHT);
@@ -558,7 +576,12 @@ final class H264Decoder {
                     h = ch;
                 }
             }
-            if (w > 0 && h > 0) sizeListener.onSize(w, h);
+            if (w > 0 && h > 0) {
+                outW = w;
+                outH = h;
+                if (frameListener != null) notifyNextFrame = true;
+                if (sizeListener != null) sizeListener.onSize(w, h);
+            }
         } catch (RuntimeException ignored) {
         }
     }

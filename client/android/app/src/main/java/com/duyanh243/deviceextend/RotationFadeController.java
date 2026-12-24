@@ -37,6 +37,10 @@ final class RotationFadeController {
         LANDSCAPE_ONLY
     }
 
+    interface ReadyCheck {
+        boolean isReady();
+    }
+
     private static final long DEBOUNCE_MS = 140L;
     private static final long FADE_OUT_MS = 180L;
     private static final long FADE_IN_MS = 240L;
@@ -55,6 +59,8 @@ final class RotationFadeController {
     private ViewGroup observedRoot;
     private OrientationEventListener sensorListener;
     private ViewTreeObserver.OnGlobalLayoutListener layoutListener;
+    private ReadyCheck readyCheck;
+    private long customMaxWaitMs = MAX_WAIT_FOR_LAYOUT_MS;
 
     private boolean naturalPortrait = true;
     private int lastConfigRotation = -1;
@@ -136,6 +142,22 @@ final class RotationFadeController {
         detectNaturalOrientation();
         lastConfigRotation = getDisplayRotation();
         initSensorListener();
+    }
+
+    void setReadyCheck(ReadyCheck check, long maxWaitMs) {
+        this.readyCheck = check;
+        this.customMaxWaitMs = maxWaitMs > 0 ? maxWaitMs : MAX_WAIT_FOR_LAYOUT_MS;
+    }
+
+    void notifyContentReady() {
+        if (!active || !waitingForReveal) return;
+        checkLayoutAndQueueStabilityFrame();
+    }
+
+    void releaseHoldNow() {
+        if (!active || !waitingForReveal) return;
+        stopWaitingForLayout();
+        scheduleFadeInAfterSettle();
     }
 
     private void applyJumpcutHint() {
@@ -341,7 +363,7 @@ final class RotationFadeController {
             };
             root.getViewTreeObserver().addOnGlobalLayoutListener(layoutListener);
         }
-        handler.postDelayed(safetyFadeIn, MAX_WAIT_FOR_LAYOUT_MS);
+        handler.postDelayed(safetyFadeIn, customMaxWaitMs);
     }
 
     private void checkLayoutAndQueueStabilityFrame() {
@@ -374,7 +396,9 @@ final class RotationFadeController {
             if (!matchesOrientation) return false;
             if (preRotateW > 0 && preRotateH > 0 && w == preRotateW && h == preRotateH) return false;
         }
-        return !root.isLayoutRequested();
+        if (root.isLayoutRequested()) return false;
+        if (readyCheck != null && !readyCheck.isReady()) return false;
+        return true;
     }
 
     private void stopWaitingForLayout() {

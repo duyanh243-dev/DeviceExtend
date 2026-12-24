@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="SplashTheme" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:colorBackground">@color/m3_splash_bg</item>
+        <item name="android:windowBackground">@drawable/splash_static_bg</item>
+        <item name="android:statusBarColor">@color/m3_splash_bg</item>
+        <item name="android:navigationBarColor">@color/m3_splash_bg</item>
+    </style>
+</resources>

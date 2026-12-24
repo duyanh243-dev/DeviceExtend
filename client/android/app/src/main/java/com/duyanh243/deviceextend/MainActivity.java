@@ -29,6 +29,7 @@ import java.net.Socket;
 import java.util.List;
 
 public class MainActivity extends Activity {
+    static final String EXTRA_PLAY_SPLASH = "play_splash";
     private static final String PREFS = "deviceextend";
     private static final String KEY_IP = "last_ip";
     private static final int CONTROL_TIMEOUT_MS = 15000;
@@ -54,6 +55,7 @@ public class MainActivity extends Activity {
     private TextView searchingText;
     private Boolean compactLandscape;
     private RotationFadeController rotationFade;
+    private SplashAnimator splashAnimator;
     private Discovery discovery;
     private AlertDialog connectingDialog;
     private AlertDialog pinDialog;
@@ -111,6 +113,12 @@ public class MainActivity extends Activity {
         discovery = new Discovery(this, this::showServers);
         discovery.setLastIp(prefs.getString(KEY_IP, ""));
         rotationFade = new RotationFadeController(this, RotationFadeController.Mode.SYSTEM_FOLLOW);
+
+        if (savedInstanceState == null && getIntent().getBooleanExtra(EXTRA_PLAY_SPLASH, false)) {
+            getIntent().removeExtra(EXTRA_PLAY_SPLASH);
+            splashAnimator = new SplashAnimator(this, mainRoot, palette);
+            splashAnimator.start();
+        }
     }
 
     @Override
@@ -269,6 +277,10 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (splashAnimator != null) {
+            splashAnimator.cancel();
+            splashAnimator = null;
+        }
         if (rotationFade != null) rotationFade.onDestroy();
         discovery.stop();
         attempt++;

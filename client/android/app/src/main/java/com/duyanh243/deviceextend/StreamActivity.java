@@ -71,6 +71,7 @@ public class StreamActivity extends Activity {
     private H264Decoder decoder;
     private AudioPlayer audio;
     private volatile int frameW, frameH;
+    private volatile int renderedFrameW, renderedFrameH;
     private ImageButton menuButton;
     private boolean menuMoved;
     private float menuFracX, menuFracY;
@@ -234,11 +235,21 @@ public class StreamActivity extends Activity {
                     (w, h) -> {
                         frameW = w;
                         frameH = h;
-                        runOnUiThread(this::fitSurface);
+                        runOnUiThread(() -> {
+                            fitSurface();
+                            if (rotationFade != null) rotationFade.notifyContentReady();
+                        });
                     },
                     () -> runOnUiThread(() -> {
                         if (!isFinishing()) Toaster.show5s(this, R.string.error_h264_failed);
-                    }));
+                    }),
+                    (w, h) -> {
+                        renderedFrameW = w;
+                        renderedFrameH = h;
+                        runOnUiThread(() -> {
+                            if (rotationFade != null) rotationFade.notifyContentReady();
+                        });
+                    });
             surfaceView.getHolder().addCallback(new SurfaceHolder.Callback() {
                 @Override
                 public void surfaceCreated(SurfaceHolder holder) {
@@ -255,7 +266,7 @@ public class StreamActivity extends Activity {
                     decoder.setSurface(null);
                 }
             });
-            stage.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> fitSurface());
+            stage.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> fitSurface(r - l, b - t));
         }
         stage.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
             positionMenuButton();
@@ -268,6 +279,9 @@ public class StreamActivity extends Activity {
                 allowAllOrientations
                         ? RotationFadeController.Mode.FULL_ALL
                         : RotationFadeController.Mode.LANDSCAPE_ONLY);
+        rotationFade.setReadyCheck(
+                this::isStreamReadyAfterRotation,
+                (autoRotate && control != null) ? 3500L : 450L);
         setupInput();
         startControlServices();
 
@@ -287,7 +301,10 @@ public class StreamActivity extends Activity {
     }
 
     private void fitSurface() {
-        int w = stage.getWidth(), h = stage.getHeight();
+        fitSurface(stage.getWidth(), stage.getHeight());
+    }
+
+    private void fitSurface(int w, int h) {
         int fw = frameW, fh = frameH;
         if (w <= 0 || h <= 0 || fw <= 0 || fh <= 0) return;
         float scale = Math.min(w / (float) fw, h / (float) fh);
@@ -300,6 +317,35 @@ public class StreamActivity extends Activity {
             lp.gravity = Gravity.CENTER;
             surfaceView.setLayoutParams(lp);
         }
+    }
+
+    private boolean isSurfaceFitted() {
+        int w = stage.getWidth(), h = stage.getHeight();
+        if (w <= 0 || h <= 0 || surfaceView == null) return false;
+        if (!h264) {
+            return Math.abs(surfaceView.getWidth() - w) <= 2
+                    && Math.abs(surfaceView.getHeight() - h) <= 2
+                    && !surfaceView.isLayoutRequested();
+        }
+        int fw = frameW, fh = frameH;
+        if (fw <= 0 || fh <= 0) return false;
+        float scale = Math.min(w / (float) fw, h / (float) fh);
+        int expectW = Math.max(1, Math.round(fw * scale));
+        int expectH = Math.max(1, Math.round(fh * scale));
+        return Math.abs(surfaceView.getWidth() - expectW) <= 2
+                && Math.abs(surfaceView.getHeight() - expectH) <= 2
+                && !surfaceView.isLayoutRequested();
+    }
+
+    private boolean isStreamReadyAfterRotation() {
+        int w = stage.getWidth(), h = stage.getHeight();
+        if (w <= 0 || h <= 0 || surfaceView == null) return false;
+        if (autoRotate && control != null && w != h) {
+            boolean stagePortrait = h > w;
+            int rw = renderedFrameW, rh = renderedFrameH;
+            if (rw <= 0 || rh <= 0 || (rh > rw) != stagePortrait) return false;
+        }
+        return isSurfaceFitted();
     }
 
     // ---- Receiving video ----
@@ -381,6 +427,14 @@ public class StreamActivity extends Activity {
                         c.drawBitmap(bmp, null, dst, paint);
                     } finally {
                         holder.unlockCanvasAndPost(c);
+                        int bw = bmp.getWidth(), bh = bmp.getHeight();
+                        if (renderedFrameW != bw || renderedFrameH != bh) {
+                            renderedFrameW = bw;
+                            renderedFrameH = bh;
+                            runOnUiThread(() -> {
+                                if (rotationFade != null) rotationFade.notifyContentReady();
+                            });
+                        }
                     }
                 }
             }
@@ -628,8 +682,12 @@ public class StreamActivity extends Activity {
     private void syncOrientation() {
         if (!autoRotate || !running || control == null) return;
         int w = stage.getWidth(), h = stage.getHeight();
-        if (w <= 0 || h <= 0) return;
-        final boolean portrait = h > w;
+        if (w <= 0 || h <= 0 || w == h) return;
+        syncOrientationFor(h > w);
+    }
+
+    private void syncOrientationFor(final boolean portrait) {
+        if (!autoRotate || !running || control == null) return;
         if (portrait == sentPortrait) return;
         sentPortrait = portrait;
         android.util.DisplayMetrics dm = new android.util.DisplayMetrics();
@@ -649,7 +707,12 @@ public class StreamActivity extends Activity {
             ctlExec.execute(() -> {
                 final boolean ok = sendResAndWait(ctl, rw, rh, 15000);
                 runOnUiThread(() -> {
-                    if (running && ok) restartPointerClients();
+                    if (!running) return;
+                    if (ok) {
+                        restartPointerClients();
+                    } else if (rotationFade != null) {
+                        rotationFade.releaseHoldNow();
+                    }
                 });
             });
         } catch (RuntimeException ignored) {
@@ -1122,7 +1185,13 @@ public class StreamActivity extends Activity {
     public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
         if (rotationFade != null) rotationFade.onConfigurationChanged(newConfig);
-        scheduleSyncOrientation();
+        if (newConfig.orientation == Configuration.ORIENTATION_PORTRAIT
+                || newConfig.orientation == Configuration.ORIENTATION_LANDSCAPE) {
+            ui.removeCallbacks(syncOrientationTask);
+            syncOrientationFor(newConfig.orientation == Configuration.ORIENTATION_PORTRAIT);
+        } else {
+            scheduleSyncOrientation();
+        }
     }
 
     @Override
