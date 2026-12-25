@@ -1,5 +1,5 @@
 # DeviceExtend
-(Currently under development, A beta release is expected in the coming days.)
+(Currently under development)
 
 ## 1. What is DeviceExtend?
 
